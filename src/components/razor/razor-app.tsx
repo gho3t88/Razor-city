@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { resumeAudio, pauseAudio, unlockAudio, playSound, setAudioScene, getAudioVolumes, setAudioVolumes, type Volumes } from "@/game/audio";
-import { showInterstitial, showPrivacyOptions, showRewarded } from "@/lib/ads";
+import { showInterstitial, showPrivacyOptions, showRewarded, isRewardedInFlight } from "@/lib/ads";
 import { TipSupport } from "./tip-support";
 import { ContactsPanel, ContactPopup } from "./contacts";
 import { CityMap } from "./city-map";
@@ -367,7 +367,7 @@ function PlayScreen() {
   // at the latest open screen so an already-closed dialog cannot be reopened.
   const backHandler = useRef<() => void>(() => {});
   backHandler.current = () => {
-    if (billingBusy) return; // Never interrupt a Google Play purchase.
+    if (billingBusy || isRewardedInFlight()) return; // Never interrupt a purchase or pending ad reward.
     const factions = document.querySelector<HTMLDetailsElement>(".city-key[open]");
     if (factions) { factions.open = false; return; }
     if (tutorialStep !== null) { finishTutorial(); return; }
@@ -960,6 +960,7 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
     try {
       const earned = await showRewarded();
       if (earned) grantAdReward();
+      else useRazor.setState({ toast: "No completed sponsor ad. No cash was awarded; try again when an ad is available." });
     } finally {
       adLock.current = false;
       setAdBusy(false);
