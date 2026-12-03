@@ -66,6 +66,7 @@ interface RazorStore {
   boot: () => void;
   startNew: (opts: StartOpts) => void;
   continueGame: () => void;
+  restoreArchivedSave: () => void;
   pauseGame: () => void;
   abandon: (confirmed?: boolean) => void;
   select: (id: string) => void;
@@ -227,6 +228,23 @@ export const useRazor = create<RazorStore>((set, get) => ({
       toast: null,
     });
     playSound("tick");
+  },
+
+  restoreArchivedSave: () => {
+    if (get().billingBusy || get().screen !== "start") return;
+    try {
+      const history: unknown = JSON.parse(localStorage.getItem(RECOVERY_KEY) || "[]");
+      if (!Array.isArray(history)) throw new Error("Invalid archive");
+      const raw = history.find(value => {
+        try { return typeof value === "string" && isGameState(JSON.parse(value)); } catch { return false; }
+      });
+      if (typeof raw !== "string") { set({ toast: "No recoverable archived save found." }); return; }
+      if (!preserveCurrentSave()) throw new Error("Backup failed");
+      localStorage.setItem(SAVE_KEY, raw);
+      const game = readSave();
+      if (!game) throw new Error("Recovery failed");
+      set({ hasSave: true, saveMeta: metaOf(game), toast: "Archived save restored. Select Continue to play." });
+    } catch { set({ toast: "Unable to restore archived save. Check available storage." }); }
   },
 
   continueGame: () => {
