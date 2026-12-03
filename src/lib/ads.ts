@@ -7,6 +7,8 @@ interface RazorAdsPlugin {
 }
 
 const RazorAds = registerPlugin<RazorAdsPlugin>("RazorAds");
+let rewardedInFlight = false;
+export const isRewardedInFlight = () => rewardedInFlight;
 
 export async function showInterstitial(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
@@ -14,8 +16,10 @@ export async function showInterstitial(): Promise<void> {
 }
 
 export async function showRewarded(): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
+  if (!Capacitor.isNativePlatform() || rewardedInFlight) return false;
+  rewardedInFlight = true;
   try { return !!(await RazorAds.showRewarded()).earned; } catch { return false; }
+  finally { rewardedInFlight = false; }
 }
 
 export async function showPrivacyOptions(): Promise<void> {
