@@ -184,7 +184,7 @@ export function CityMap({ game, onManage, onTrade, onGear, toast }: { game: Game
         {regionEvent(game,selected.id)&&<p className="city-event-strip">{regionEvent(game,selected.id)!.name} · Local market & travel effects</p>}
         <div className="city-market-note"><span>{localMarket.eventProduct ? `${PRODUCTS[localMarket.eventProduct].name} ${localMarket.event === "surge" ? "▲ PRICE SPIKE" : "▼ PRICE DROP"}` : "LOCAL PRICES & DEMAND"}</span><span>Dust ${localMarket.products.dust.sell}/unit</span></div>
         <div className="city-action-row">
-          <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>Travel {stops.length ? "route" : "here"}</button>
+          <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2 || (!stops.length && selected.id === map.locationId)} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>{!stops.length && selected.id === map.locationId ? "Already here" : `Travel ${stops.length ? "route" : "here"}`}</button>
           <button type="button" className={control} aria-pressed={planning} disabled={busy || game.phase !== "play"} onClick={() => { setPlanning(!planning); setStops([]); }}>{planning ? "Cancel route" : "Waypoints"}</button>
           <button type="button" className={control} onClick={onTrade}>Trade</button>
           <button type="button" className={control} onClick={onManage}>Manage</button>
