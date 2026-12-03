@@ -372,7 +372,8 @@ function PlayScreen() {
     if (switchOpen) { setSwitchOpen(false); return; }
     if (exitPromptOpen) { setExitPromptOpen(false); return; }
     if (closePromptOpen) { setClosePromptOpen(false); return; }
-    if (game?.phase === "event" || game?.phase === "summary") return;
+    if (game?.phase === "summary") { useRazor.getState().nextWeek(); return; }
+    if (game?.phase === "event") return;
     // These popups require a choice; a hardware Back press must not discard it.
     if (game?.encounters?.pending || (game && combatOf(game).ambush)) return;
     if (watchingFight) { useRazor.getState().dismissFight(); return; }
@@ -433,6 +434,16 @@ function PlayScreen() {
   const manualPopup = inspectorOpen || settingsOpen || contactsOpen || tradeOpen || inventoryOpen || combatOpen || empireOpen || modal !== "none";
   const promptOpen = closePromptOpen || exitPromptOpen || tutorialStep !== null || switchOpen;
   const backgroundLocked = forcedPopup || manualPopup || promptOpen || billingBusy;
+  // Mandatory outcomes take priority over optional sheets. Close stale
+  // sheets rather than leaving invisible inert controls behind them.
+  useEffect(() => {
+    if (!forcedPopup) return;
+    setInspectorOpen(false); setSettingsOpen(false); setContactsOpen(false);
+    setTradeOpen(false); setInventoryOpen(false); setCombatOpen(false); setEmpireOpen(false);
+    setClosePromptOpen(false); setExitPromptOpen(false); setSwitchOpen(false);
+    setTutorialStep(null);
+    if (modal !== "none") setModal("none");
+  }, [forcedPopup, modal, setModal]);
 
   useEffect(() => {
     if (backgroundLocked) return;
@@ -922,13 +933,13 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/80 p-3 sm:items-center" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <article role="dialog" aria-modal="true" aria-label={title} className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel">
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="font-display text-2xl tracking-wide">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md border border-line">
             <X className="size-4" />
           </button>
         </header>
-        <div className="overflow-y-auto p-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
       </article>
     </div>
   );
@@ -1148,7 +1159,7 @@ function SummarySheet() {
           </ul>
           <p className="mt-3 text-sm text-mute">Alive crews: {aliveGangs(game).length}. Your blocks: {game.districts.filter((d) => d.owner === "player").length}.</p>
         </div>
-        <div className="border-t border-line p-3">
+        <div className="shrink-0 border-t border-line p-3">
           <button type="button" className={`${btnGold} w-full font-display text-lg tracking-wide`} onClick={() => {
             // Never block the next week on an ad SDK that may fail to resolve.
             if (useRazor.getState().game?.phase !== "summary") return;
