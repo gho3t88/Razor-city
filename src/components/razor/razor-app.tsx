@@ -156,7 +156,7 @@ function StartScreen() {
           className="w-full max-w-md rounded-xl border border-line bg-panel/95 p-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (hasSave && !window.confirm("Start a new game? This will overwrite your existing saved progress and cannot be undone.")) return;
+            if (hasSave && !window.confirm("Start a new game? Your existing save will be archived before the new game starts.")) return;
             startNew({ boss, crew, difficulty });
           }}
         >
@@ -426,6 +426,7 @@ function PlayScreen() {
       <section className="game-map-space" aria-label="City operations">
         <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} toast={toast} />
       </section>
+      {!switchMuted && <div className="flex shrink-0 justify-end px-2 py-1"><button type="button" className="flex items-center gap-2 rounded-full border border-gold bg-panel px-3 py-1 text-xs text-gold" onClick={() => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }}><SwitchPortrait size={24} /> {game.week > 1 && switchDismissedWeek !== game.week ? "Switch has a tip" : "Switch"}</button></div>}
       <nav className="game-bottom" aria-label="Empire actions">
         <button type="button" disabled={!playing || busy} onClick={() => setModal("market")}><Store size={18} />Market</button>
         <button type="button" onClick={() => setInventoryOpen(true)}><Package size={18} />Inventory</button>
@@ -485,12 +486,6 @@ function PlayScreen() {
           </section>
         </div>
       )}
-      {!backgroundLocked && !switchMuted && game.week > 1 && switchDismissedWeek !== game.week && (
-        <button type="button" className="fixed bottom-20 right-3 z-[35] max-w-[220px] rounded-xl border border-gold bg-panel px-3 py-2 text-left text-sm text-paper shadow-xl" onClick={() => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }} aria-label="Read Switch's advice">
-          <strong className="block text-gold">Switch has a tip</strong><span className="text-xs text-mute">{switchTip?.title} · Tap to read</span>
-        </button>
-      )}
-      {!backgroundLocked && !switchMuted && <button type="button" className="fixed bottom-20 left-3 z-[34] flex items-center gap-2 rounded-full border border-gold bg-panel px-3 py-2 text-xs text-gold shadow-xl" onClick={() => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }}><SwitchPortrait size={24} /> Switch</button>}
       {switchOpen && switchTip && (
         <div className="fixed inset-0 z-[115] flex items-center justify-center bg-ink/85 p-4">
           <section role="dialog" aria-modal="true" aria-label="Advice from Switch" className="w-full max-w-md rounded-xl border border-gold bg-panel p-5">
