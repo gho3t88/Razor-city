@@ -114,6 +114,7 @@ function writeLegacy(legacy: Legacy) {
   }
 }
 
+const MIRROR_KEY = "razor-city-save-mirror-v1";
 const RECOVERY_KEY = "razor-city-recovery-v1";
 
 function preserveCurrentSave(): boolean {
@@ -131,8 +132,14 @@ function preserveCurrentSave(): boolean {
 
 function persist(game: GameState | null) {
   try {
-    if (!game) localStorage.removeItem(SAVE_KEY);
-    else localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+    if (!game) {
+      localStorage.removeItem(MIRROR_KEY);
+      localStorage.removeItem(SAVE_KEY);
+    } else {
+      const raw = JSON.stringify(game);
+      localStorage.setItem(SAVE_KEY, raw);
+      try { localStorage.setItem(MIRROR_KEY, raw); } catch { /* primary save remains durable */ }
+    }
     return true;
   } catch {
     return false;
@@ -144,18 +151,20 @@ function metaOf(game: GameState): SaveMeta {
 }
 
 function readSave(): GameState | null {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (!isGameState(parsed)) return null;
-    const game = { ...parsed, districts: refreshDistrictNames(parsed.districts) };
-    refreshRegionEvents(game);
-    refreshRegionMarkets(game);
-    return game;
-  } catch {
-    return null;
+  for (const key of [SAVE_KEY, MIRROR_KEY]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed: unknown = JSON.parse(raw);
+      if (!isGameState(parsed)) continue;
+      const game = { ...parsed, districts: refreshDistrictNames(parsed.districts) };
+      refreshRegionEvents(game);
+      refreshRegionMarkets(game);
+      if (key === MIRROR_KEY) persist(game);
+      return game;
+    } catch { /* attempt the redundant copy */ }
   }
+  return null;
 }
 
 export const useRazor = create<RazorStore>((set, get) => ({
@@ -240,7 +249,8 @@ export const useRazor = create<RazorStore>((set, get) => ({
       });
       if (typeof raw !== "string") { set({ toast: "No recoverable archived save found." }); return; }
       if (!preserveCurrentSave()) throw new Error("Backup failed");
-      localStorage.setItem(SAVE_KEY, raw);
+      const archived: unknown = JSON.parse(raw);
+      if (!isGameState(archived) || !persist(archived)) throw new Error("Recovery failed");
       const game = readSave();
       if (!game) throw new Error("Recovery failed");
       set({ hasSave: true, saveMeta: metaOf(game), toast: "Archived save restored. Select Continue to play." });
