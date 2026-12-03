@@ -22,7 +22,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { resumeAudio } from "@/game/audio";
+import { resumeAudio, pauseAudio, unlockAudio, playSound, setAudioScene, getAudioVolumes, setAudioVolumes, type Volumes } from "@/game/audio";
 import { showInterstitial, showPrivacyOptions, showRewarded } from "@/lib/ads";
 import { TipSupport } from "./tip-support";
 import { ContactsPanel, ContactPopup } from "./contacts";
@@ -97,12 +97,50 @@ export function RazorApp() {
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === "visible") resumeAudio();
+      else pauseAudio();
     };
+    const gesture = () => { void unlockAudio(); };
+    const click = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("button:not(:disabled)") && !target.closest(".game-sound")) {
+        void playSound("tick");
+      }
+    };
+    document.addEventListener("pointerdown", gesture, true);
+    document.addEventListener("keydown", gesture, true);
+    document.addEventListener("click", click, true);
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("pointerdown", gesture, true);
+      document.removeEventListener("keydown", gesture, true);
+      document.removeEventListener("click", click, true);
+      document.removeEventListener("visibilitychange", onVis);
+      pauseAudio();
+    };
   }, []);
+  useEffect(() => { if (screen === "start") setAudioScene("menu"); }, [screen]);
 
   return screen === "game" ? <PlayScreen /> : <StartScreen />;
+}
+
+function AudioSettings() {
+  const [volumes, setVolumes] = useState<Volumes>(getAudioVolumes);
+  const muted = useRazor(s=>s.muted);
+  const toggleMute = useRazor(s=>s.toggleMute);
+  const channels: [keyof Volumes,string][] = [["master","Master volume"],["music","Music"],["effects","Sound effects"],["ambience","City ambience"]];
+  return <section className="my-4 rounded-md border border-line bg-panel-2 p-3" aria-label="Audio settings">
+    <h3 className="font-display text-lg text-paper">Audio Settings</h3>
+    {channels.map(([key,label])=><label key={key} className="mt-3 block text-sm text-paper">
+      <span className="flex justify-between"><span>{label}</span><span>{volumes[key]}%</span></span>
+      <input aria-label={label} className="w-full accent-amber-500" type="range" min="0" max="100" value={volumes[key]} onChange={e=>{
+        const updated={...volumes,[key]:Number(e.target.value)};setVolumes(updated);setAudioVolumes(updated);
+      }}/>
+    </label>)}
+    <div className="mt-3 flex flex-wrap gap-2">
+      <button type="button" className={btnGhost} onClick={toggleMute}>{muted?"Unmute":"Mute all"}</button>
+      <button type="button" className={btnGhost} disabled={muted||volumes.master===0||volumes.effects===0} onClick={()=>void playSound("reward")}>Test sound</button>
+    </div>
+  </section>;
 }
 
 function StartScreen() {
@@ -389,6 +427,7 @@ function PlayScreen() {
     if (game?.cityMap?.order) setInspectorOpen(false);
   }, [game?.cityMap?.order]);
 
+  useEffect(() => { setAudioScene(watchingFight || (game && combatOf(game).ambush) ? "combat" : inspectorOpen || empireOpen ? "territory" : "street"); }, [watchingFight, game, inspectorOpen, empireOpen]);
   const forcedPopup = !!game && (game.phase !== "play" || !!combatOf(game).ambush || !!game.encounters?.pending || watchingFight);
   const manualPopup = inspectorOpen || settingsOpen || contactsOpen || tradeOpen || inventoryOpen || combatOpen || empireOpen || modal !== "none";
   const promptOpen = closePromptOpen || exitPromptOpen || tutorialStep !== null || switchOpen;
@@ -444,7 +483,7 @@ function PlayScreen() {
         <button type="button" className="combat-opening" onClick={()=>{setSettingsOpen(false);setEmpireOpen(true);}}>Businesses & Crew</button>
         <button type="button" className="combat-opening" onClick={() => { setSettingsOpen(false); setTutorialStep(0); }}>Replay beginning tutorial</button>
         <button type="button" className="combat-opening" onClick={toggleSwitch}>{switchMuted ? "Enable Switch advice" : "Mute Switch advice"}</button>
-        <div className="my-4"><TipSupport /></div>
+        <AudioSettings /><div className="my-4"><TipSupport /></div>
         <button type="button" className={btnGhost} onClick={() => { void showPrivacyOptions(); }}>Privacy choices</button>
       </Sheet>}
 
