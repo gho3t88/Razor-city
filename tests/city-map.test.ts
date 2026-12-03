@@ -171,4 +171,32 @@ assert.equal(useRazor.getState().game, null);
 assert.equal(useRazor.getState().hasSave, false);
 checks.push("Abandoning a game respects storage failures and only clears the save on success.");
 
+// Preserve the actual multi-stop route through a won ambush.
+const routeFight = structuredClone(ambushed);
+routeFight.crewCounts.muscle = 40;
+routeFight.combat!.ambush = { origin: "hollow", destination: "sinks", location: "blackwater", attackers: 2, triggerAt: 1100, remainingRoute: ["blackwater", "cobra", "sinks"] };
+const routeOutcome = completeCityOrder(JSON.parse(JSON.stringify(routeFight)), 1200)!;
+assert.ok(routeOutcome.ok);
+assert.deepEqual(routeOutcome.state.cityMap?.order?.route, ["blackwater", "cobra", "sinks"]);
+assert.equal(routeOutcome.state.cityMap?.order?.endsAt, 3000);
+assert.equal(issueCityOrder(fresh(), ["hollow"], 0, 1000).ok, false);
+checks.push("Ambush victory preserves remaining waypoints after save reload and current-location travel is rejected.");
+
+// Exercise redundant saves and archive restoration, not merely the game reducer.
+saved.clear();
+useRazor.setState({ game: fresh(), screen: "game", hasSave: true, billingBusy: false });
+assert.equal(useRazor.getState().grantAdReward(), true);
+const recoveryCash = useRazor.getState().game!.cash;
+saved.set("razor-city-save-v1", "{broken");
+useRazor.setState({ screen: "start", game: null });
+useRazor.getState().continueGame();
+assert.equal(useRazor.getState().game?.cash, recoveryCash);
+useRazor.getState().abandon(true);
+assert.equal(saved.has("razor-city-save-mirror-v1"), false);
+useRazor.getState().restoreArchivedSave();
+assert.equal(useRazor.getState().hasSave, true);
+useRazor.getState().continueGame();
+assert.equal(useRazor.getState().game?.cash, recoveryCash);
+checks.push("Corrupt primary save falls back to mirror; intentional removal preserves recoverable archive.");
+
 console.log(checks.map(s => `PASS ${s}`).join("\n"));
