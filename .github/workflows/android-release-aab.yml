@@ -1,5 +1,5 @@
 name: Build Razor City Play Signed AAB
-# Automated and internal builds use test ads. Live ads require an explicit manual production build.
+# Internal and ordinary automated builds use test ads. This authorized release branch builds live ads only; no publishing step.
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
         required: true
         default: false
   push:
-    branches: [main, development/post-testing-overhaul]
+    branches: [main, development/post-testing-overhaul, release/1.11-live-ads]
     paths:
       - '.github/workflows/android-release-aab.yml'
       - 'android/app/build.gradle'
@@ -70,15 +70,29 @@ jobs:
           RAZOR_PLAY_BILLING_PUBLIC_KEY: ${{ secrets.RAZOR_PLAY_BILLING_PUBLIC_KEY }}
           RAZOR_UPLOAD_KEYSTORE_PATH: ${{ runner.temp }}/razor-city-upload.jks
           RAZOR_UPLOAD_PASSWORD: ${{ secrets.RAZOR_UPLOAD_PASSWORD }}
-          RAZOR_LIVE_ADS: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ads && 'true' || 'false' }}
-        run: ./gradlew bundleRelease -PuseLiveAds="$RAZOR_LIVE_ADS"
+          RAZOR_LIVE_ADS: ${{ (github.ref == 'refs/heads/release/1.11-live-ads' || (github.event_name == 'workflow_dispatch' && inputs.live_ads)) && 'true' || 'false' }}
+        run: ./gradlew testReleaseUnitTest bundleRelease -PuseLiveAds="$RAZOR_LIVE_ADS"
+
+      - name: Confirm ad mode in generated release resources
+        working-directory: android
+        env:
+          RAZOR_LIVE_ADS: ${{ (github.ref == 'refs/heads/release/1.11-live-ads' || (github.event_name == 'workflow_dispatch' && inputs.live_ads)) && 'true' || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import pathlib, os, xml.etree.ElementTree as ET
+          files = list(pathlib.Path('app/build/generated/res').rglob('gradleResValues.xml'))
+          values = [e.text for p in files for e in ET.parse(p).getroot() if e.attrib.get('name') == 'use_live_ads']
+          if os.environ['RAZOR_LIVE_ADS'] not in values:
+              raise SystemExit(f'Unexpected generated ad flag: {values}')
+          print('Verified release ad mode:', os.environ['RAZOR_LIVE_ADS'])
+          PY
 
       - name: Verify AAB signature
         run: jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ads && 'Razor-City-Production-Live-Ads-AAB' || 'Razor-City-Internal-Test-AAB' }}
+          name: ${{ (github.ref == 'refs/heads/release/1.11-live-ads' || (github.event_name == 'workflow_dispatch' && inputs.live_ads)) && 'Razor-City-Production-Live-Ads-AAB' || 'Razor-City-Internal-Test-AAB' }}
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
