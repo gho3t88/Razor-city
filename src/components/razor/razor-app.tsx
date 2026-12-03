@@ -885,7 +885,7 @@ function Portrait({ src, alt }: { src: string; alt: string }) {
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/80 p-3 sm:items-center">
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/80 p-3 sm:items-center" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <article role="dialog" aria-modal="true" aria-label={title} className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="font-display text-2xl tracking-wide">{title}</h2>
@@ -977,12 +977,12 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
   const worth = netWorth(game);
   if (confirmBurn) return (
     <Sheet title="DELETE SAVED GAME?" onClose={() => setConfirmBurn(false)}>
-      <p role="alert" className="text-paper">This permanently deletes {game.boss} · {game.crew}, week {game.week}, including {money(game.cash)}, inventory and all progress. It cannot be undone.</p>
+      <p role="alert" className="text-paper">This removes the active save for {game.boss} · {game.crew}, week {game.week}, including {money(game.cash)}, inventory and all progress from the active slot. A local recovery snapshot is retained.</p>
       <p className="mt-2 text-sm text-mute">To leave without deleting, cancel and use Save &amp; main menu instead.</p>
       {toast && <p role="status" className="mt-2 text-blood">{toast}</p>}
       <div className="mt-5 grid grid-cols-2 gap-3">
         <button type="button" className={btnGold} onClick={() => setConfirmBurn(false)}>Keep my save</button>
-        <button type="button" className={btnDanger} onClick={() => abandon(true)}>Permanently delete save</button>
+        <button type="button" className={btnDanger} onClick={() => abandon(true)}>Remove active save</button>
       </div>
     </Sheet>
   );
