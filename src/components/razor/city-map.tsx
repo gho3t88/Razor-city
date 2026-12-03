@@ -17,8 +17,16 @@ const districtTones = ["#4d9ba5", "#c18b63", "#a37acb", "#c55b98", "#6c91b0", "#
 const roofTones = ["#64888c", "#a08067", "#846c9b", "#97627e", "#617b93", "#a28b63", "#688b70", "#527f78", "#926b58", "#8b7b5a", "#507a8d", "#8c6065"];
 const control = "min-h-11 rounded-md border border-line px-3 py-2 text-sm disabled:opacity-40";
 
-export function CityMap({ game, onManage, onTrade, onGear, toast }: { game: GameState; onManage?: () => void; onTrade?: () => void; onGear?: () => void; toast?: string | null }) {
+export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTip, toast }: { game: GameState; onManage?: () => void; onTrade?: () => void; onGear?: () => void; onSwitch?: () => void; switchHasTip?: boolean; toast?: string | null }) {
   const scroll = useRef<HTMLDivElement>(null);
+  const factions = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (factions.current?.open && event.target instanceof Node && !factions.current.contains(event.target)) factions.current.open = false;
+    };
+    document.addEventListener('pointerdown', dismiss, true);
+    return () => document.removeEventListener('pointerdown', dismiss, true);
+  }, []);
   const select = useRazor(s => s.select);
   const travel = useRazor(s => s.travel);
   const orderAttack = useRazor(s => s.orderAttack);
@@ -87,7 +95,7 @@ export function CityMap({ game, onManage, onTrade, onGear, toast }: { game: Game
       <div className="city-heading">
         <span className="city-eyebrow">CITY OPERATIONS</span>
         <button type="button" className={`${control} city-gear-button`} onClick={onGear} aria-label="Black market and training">Gear · L{levelOf(game)}</button>
-        <details className="city-key"><summary>Factions</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}</div></details>
+        <details ref={factions} className="city-key"><summary>Factions</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>Close factions</button></div></details>
         <button type="button" className={control} aria-pressed={zoom} onClick={() => {
           setZoom(!zoom);
           if (!zoom) requestAnimationFrame(() => {
@@ -95,6 +103,7 @@ export function CityMap({ game, onManage, onTrade, onGear, toast }: { game: Game
             if (el) { const p = districtPoint(selected); el.scrollTo({ left: p.x / 660 * 900 - el.clientWidth / 2, top: p.y / 620 * 845 - el.clientHeight / 2 }); }
           });
         }}>{zoom ? "Fit city" : "Zoom +"}</button>
+        {onSwitch && <button type="button" className={`${control} city-switch`} onClick={onSwitch} aria-label={switchHasTip ? "Switch has a tip" : "Switch"}><img src="/characters/switch.webp" alt="" /><span>Switch{switchHasTip ? " · !" : ""}</span></button>}
       </div>
       <div ref={scroll} className="city-scroll" tabIndex={zoom ? 0 : undefined} aria-label="City map; pinch or use zoom button, then drag to explore streets"
         onTouchStart={e => { if (e.touches.length === 2) pinch.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }}
