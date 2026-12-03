@@ -113,6 +113,21 @@ function writeLegacy(legacy: Legacy) {
   }
 }
 
+const RECOVERY_KEY = "razor-city-recovery-v1";
+
+function preserveCurrentSave(): boolean {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw !== null) {
+      const previous = localStorage.getItem(RECOVERY_KEY);
+      const history: unknown = previous ? JSON.parse(previous) : [];
+      if (!Array.isArray(history)) return false;
+      localStorage.setItem(RECOVERY_KEY, JSON.stringify([raw, ...history.filter(value => value !== raw)].slice(0, 3)));
+    }
+    return true;
+  } catch { return false; }
+}
+
 function persist(game: GameState | null) {
   try {
     if (!game) localStorage.removeItem(SAVE_KEY);
@@ -197,7 +212,7 @@ export const useRazor = create<RazorStore>((set, get) => ({
     unlockAudio();
     const game = createGame(opts);
     const legacy = { ...get().legacy, runs: get().legacy.runs + 1 };
-    if (!persist(game)) {
+    if (!preserveCurrentSave() || !persist(game)) {
       set({ toast: "Unable to save the new game. Free storage and try again." });
       return;
     }
@@ -239,7 +254,7 @@ export const useRazor = create<RazorStore>((set, get) => ({
 
   abandon: (confirmed) => {
     if (confirmed !== true || get().billingBusy || !get().game) return;
-    if (!persist(null)) {
+    if (!preserveCurrentSave() || !persist(null)) {
       set({ toast: "Could not delete the save. Your existing progress is still protected." });
       return;
     }
