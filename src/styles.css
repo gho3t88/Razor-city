@@ -419,3 +419,6 @@
 }
 .game-viewport [role="dialog"], .game-viewport [role="alertdialog"] { max-height: 100%; }
 .game-viewport [role="dialog"] .overflow-y-auto { min-height: 0; overscroll-behavior: contain; }
+
+/* Keep long modal contents reachable on small Android screens. */
+.game-viewport [role="dialog"], .game-viewport [role="alertdialog"] { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
