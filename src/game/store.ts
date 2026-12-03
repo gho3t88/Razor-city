@@ -66,6 +66,7 @@ interface RazorStore {
   boot: () => void;
   startNew: (opts: StartOpts) => void;
   continueGame: () => void;
+  restoreArchivedSave: () => void;
   pauseGame: () => void;
   abandon: (confirmed?: boolean) => void;
   select: (id: string) => void;
@@ -113,10 +114,32 @@ function writeLegacy(legacy: Legacy) {
   }
 }
 
+const MIRROR_KEY = "razor-city-save-mirror-v1";
+const RECOVERY_KEY = "razor-city-recovery-v1";
+
+function preserveCurrentSave(): boolean {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw !== null) {
+      const previous = localStorage.getItem(RECOVERY_KEY);
+      const history: unknown = previous ? JSON.parse(previous) : [];
+      if (!Array.isArray(history)) return false;
+      localStorage.setItem(RECOVERY_KEY, JSON.stringify([raw, ...history.filter(value => value !== raw)].slice(0, 3)));
+    }
+    return true;
+  } catch { return false; }
+}
+
 function persist(game: GameState | null) {
   try {
-    if (!game) localStorage.removeItem(SAVE_KEY);
-    else localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+    if (!game) {
+      localStorage.removeItem(MIRROR_KEY);
+      localStorage.removeItem(SAVE_KEY);
+    } else {
+      const raw = JSON.stringify(game);
+      localStorage.setItem(SAVE_KEY, raw);
+      try { localStorage.setItem(MIRROR_KEY, raw); } catch { /* primary save remains durable */ }
+    }
     return true;
   } catch {
     return false;
@@ -128,18 +151,20 @@ function metaOf(game: GameState): SaveMeta {
 }
 
 function readSave(): GameState | null {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (!isGameState(parsed)) return null;
-    const game = { ...parsed, districts: refreshDistrictNames(parsed.districts) };
-    refreshRegionEvents(game);
-    refreshRegionMarkets(game);
-    return game;
-  } catch {
-    return null;
+  for (const key of [SAVE_KEY, MIRROR_KEY]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed: unknown = JSON.parse(raw);
+      if (!isGameState(parsed)) continue;
+      const game = { ...parsed, districts: refreshDistrictNames(parsed.districts) };
+      refreshRegionEvents(game);
+      refreshRegionMarkets(game);
+      if (key === MIRROR_KEY) persist(game);
+      return game;
+    } catch { /* attempt the redundant copy */ }
   }
+  return null;
 }
 
 export const useRazor = create<RazorStore>((set, get) => ({
@@ -197,7 +222,7 @@ export const useRazor = create<RazorStore>((set, get) => ({
     unlockAudio();
     const game = createGame(opts);
     const legacy = { ...get().legacy, runs: get().legacy.runs + 1 };
-    if (!persist(game)) {
+    if (!preserveCurrentSave() || !persist(game)) {
       set({ toast: "Unable to save the new game. Free storage and try again." });
       return;
     }
@@ -212,6 +237,24 @@ export const useRazor = create<RazorStore>((set, get) => ({
       toast: null,
     });
     playSound("tick");
+  },
+
+  restoreArchivedSave: () => {
+    if (get().billingBusy || get().screen !== "start") return;
+    try {
+      const history: unknown = JSON.parse(localStorage.getItem(RECOVERY_KEY) || "[]");
+      if (!Array.isArray(history)) throw new Error("Invalid archive");
+      const raw = history.find(value => {
+        try { return typeof value === "string" && isGameState(JSON.parse(value)); } catch { return false; }
+      });
+      if (typeof raw !== "string") { set({ toast: "No recoverable archived save found." }); return; }
+      if (!preserveCurrentSave()) throw new Error("Backup failed");
+      const archived: unknown = JSON.parse(raw);
+      if (!isGameState(archived) || !persist(archived)) throw new Error("Recovery failed");
+      const game = readSave();
+      if (!game) throw new Error("Recovery failed");
+      set({ hasSave: true, saveMeta: metaOf(game), toast: "Archived save restored. Select Continue to play." });
+    } catch { set({ toast: "Unable to restore archived save. Check available storage." }); }
   },
 
   continueGame: () => {
@@ -239,7 +282,7 @@ export const useRazor = create<RazorStore>((set, get) => ({
 
   abandon: (confirmed) => {
     if (confirmed !== true || get().billingBusy || !get().game) return;
-    if (!persist(null)) {
+    if (!preserveCurrentSave() || !persist(null)) {
       set({ toast: "Could not delete the save. Your existing progress is still protected." });
       return;
     }

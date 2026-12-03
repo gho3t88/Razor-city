@@ -18,6 +18,7 @@ export const WEAPONS = [
 export type WeaponId = typeof WEAPONS[number]["id"];
 export interface Ambush {
   origin: string; destination: string; location: string; attackers: number; triggerAt: number;
+  remainingRoute?: string[];
 }
 export interface CombatProfile {
   xp: number; credits: number; equipped: WeaponId; owned: WeaponId[];
@@ -84,7 +85,8 @@ export function ambushRisk(s: GameState, route: string[]) {
 }
 export function planAmbush(s: GameState, route: string[], now: number, arrivesAt: number): Ambush | undefined {
   if (roll(s) >= ambushRisk(s, route)) return;
-  return { origin: route[0], destination: route[route.length - 1], location: route[Math.min(route.length - 1, Math.max(1, Math.floor((route.length - 1) / 2)))], attackers: Math.max(2, Math.min(10, 2 + Math.floor(roll(s) * 3) + Math.floor(s.week / 5))), triggerAt: now + (arrivesAt - now) * .5 };
+  const index = Math.min(route.length - 1, Math.max(1, Math.floor((route.length - 1) / 2)));
+  return { origin: route[0], destination: route[route.length - 1], location: route[index], remainingRoute: route.slice(index), attackers: Math.max(2, Math.min(10, 2 + Math.floor(roll(s) * 3) + Math.floor(s.week / 5))), triggerAt: now + (arrivesAt - now) * .5 };
 }
 export const escapeChance = (s:GameState) => Math.min(.96, .6 + (levelOf(s)-1)*.015 + specialistBonus(s,"escape") + garageEscapeBonus(s));
 export function ambushOutlook(s: GameState) {
@@ -119,7 +121,12 @@ export function resolveAmbush(state: GameState, choice: "run" | "fight" | "surre
   } else { c.surrenders++; report = `You surrendered. ${robbery(.1, .25)} Returned to your starting block.`; }
   if (choice !== "fight") rememberEscape(s, choice);
   combatLog(s, report, won ? "gold" : choice === "run" ? "paper" : "blood");
-  if (won) s.cityMap = { locationId: ambush.location, report, order: { kind: "travel", route: [ambush.location, ambush.destination], startedAt: now, arrivesAt: now + 900, endsAt: now + 900, soldiers: 0 } };
+  if (won) {
+    const route = ambush.remainingRoute?.[0] === ambush.location && ambush.remainingRoute[ambush.remainingRoute.length - 1] === ambush.destination
+      ? ambush.remainingRoute : ambush.location === ambush.destination ? [ambush.location] : [ambush.location, ambush.destination];
+    const arrival = now + Math.max(1, route.length - 1) * 900;
+    s.cityMap = { locationId: ambush.location, report, order: { kind: "travel", route, startedAt: now, arrivesAt: arrival, endsAt: arrival, soldiers: 0 } };
+  }
   else s.cityMap = { locationId: ambush.origin, order: null, report };
   return { ok: true, state: s, fx: won ? "hit" : "bad" };
 }

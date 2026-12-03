@@ -419,3 +419,22 @@
 }
 .game-viewport [role="dialog"], .game-viewport [role="alertdialog"] { max-height: 100%; }
 .game-viewport [role="dialog"] .overflow-y-auto { min-height: 0; overscroll-behavior: contain; }
+
+/* Keep long modal contents reachable on small Android screens. */
+.game-viewport [role="dialog"], .game-viewport [role="alertdialog"] { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* QA: keep all toolbar actions visible without covering the city or Market. */
+.city-heading .city-switch { display:flex; align-items:center; gap:4px; white-space:nowrap; color:#e0b15a; }
+.city-switch img { width:20px; height:28px; border-radius:4px; object-fit:cover; object-position:top; }
+.city-key > div { max-height:min(280px,50dvh); overflow-y:auto; }
+.game-bottom button { white-space:normal; overflow-wrap:anywhere; }
+.game-bottom button svg { flex-shrink:0; }
+@media (max-width:480px) {
+  .city-heading > .city-eyebrow { display:none; }
+  .city-heading { justify-content:space-between; gap:3px; padding-inline:4px; }
+  .city-heading button { padding-inline:6px; font-size:11px; }
+  .city-key summary { padding-inline:4px; }
+  .game-bottom { gap:4px; padding-inline:4px; }
+  .game-bottom button { flex-direction:column; gap:2px; font-size:11px; }
+  .game-bottom .game-close-week { flex:1.1; }
+}

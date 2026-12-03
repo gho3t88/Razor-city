@@ -23,6 +23,20 @@ try {
   await page.goto("http://127.0.0.1:5178");
   await page.getByRole("button", { name: "Take the docks", exact: true }).click();
   await page.getByRole("button", { name: "Skip tutorial", exact: true }).click();
+  // Tester #09: Factions is a dismissible legend, not a stuck popup.
+  const legend = page.locator(".city-key");
+  await legend.locator("summary").click();
+  assert.equal(await legend.evaluate(el => el.open), true);
+  await page.getByRole("button", { name: "Zoom +", exact: true }).click();
+  assert.equal(await legend.evaluate(el => el.open), false);
+  await page.getByRole("button", { name: "Fit city", exact: true }).click();
+  await legend.locator("summary").click();
+  await page.keyboard.press("Escape");
+  assert.equal(await legend.evaluate(el => el.open), false);
+  await legend.locator("summary").click();
+  await page.getByRole("button", { name: "Close factions", exact: true }).click();
+  assert.equal(await legend.evaluate(el => el.open), false);
+  console.log("PASS Factions closes on outside tap, Back/Escape, and explicit Close.");
   // Day 6: opening/canceling delete must leave the exact save intact.
   const saveKey = "razor-city-save-v1";
   const readSave = () => page.evaluate(key => localStorage.getItem(key), saveKey);
@@ -67,6 +81,10 @@ try {
     await inside(page.getByRole("button", { name: "Attack · 1 move", exact: true }), width, height);
     await inside(page.getByRole("button", { name: "Manage", exact: true }), width, height);
     await inside(page.getByRole("button", { name: "Close week", exact: true }), width, height);
+    await inside(page.getByRole("button", { name: /^Switch/ }), width, height);
+    const switchBox = await page.getByRole("button", { name: /^Switch/ }).boundingBox();
+    const marketBox = await page.getByRole("button", { name: "Market", exact: true }).boundingBox();
+    assert.ok(switchBox.y + switchBox.height <= marketBox.y, "Switch must not cover Market");
     const layout = await page.evaluate(() => {
       const items = [
         ["title", ".game-brand strong"],
@@ -121,8 +139,52 @@ try {
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Game options", exact: true }).click();
   await page.getByRole("button", { name: "Tip the Developer", exact: true }).waitFor();
+  // A real outside tap dismisses Settings; it does not trigger the map behind it.
+  await page.mouse.click(2, 2);
+  assert.equal(await page.getByRole("heading", { name: "GAME OPTIONS", exact: true }).count(), 0);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty("--safe-area-inset-top", "36px");
+    document.documentElement.style.setProperty("--safe-area-inset-bottom", "24px");
+  });
+  await page.getByRole("button", { name: "Ledger", exact: true }).click();
+  const ledger = page.getByRole("dialog", { name: "LEDGER", exact: true });
+  const ledgerClose = ledger.getByRole("button", { name: "Close", exact: true });
+  const ledgerBox = await ledger.boundingBox();
+  const closeBox = await ledgerClose.boundingBox();
+  assert.ok(ledgerBox.y >= 36 && ledgerBox.y + ledgerBox.height <= 568 - 24 + 1, "Ledger must stay within the simulated Android safe area");
+  assert.ok(closeBox.y >= 36 && closeBox.y + closeBox.height <= 568 - 24 + 1, "Ledger Close remains reachable");
+  await ledgerClose.click();
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty("--safe-area-inset-top");
+    document.documentElement.style.removeProperty("--safe-area-inset-bottom");
+  });
+  await page.setViewportSize({ width: 393, height: 760 });
+  // Deterministic test of confirmation -> results -> Back/Continue, with persisted state.
+  await page.evaluate(async () => {
+    const { useRazor } = await import("/src/game/store.ts");
+    const { createGame, endWeek } = await import("/src/game/logic.ts");
+    for (let seed = 1; seed < 100; seed++) {
+      const g = createGame({boss: "Tester", crew: "Hollow Kings", difficulty: "street", seed});
+      const result = endWeek(g);
+      if (result.ok && result.state.phase === "summary") {
+        useRazor.setState({game: g, modal: "none"});
+        return;
+      }
+    }
+    throw new Error("No deterministic summary seed found");
+  });
+  await page.getByRole("button", { name: "Close week", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm close week", exact: true }).click();
+  await page.getByRole("dialog", { name: "Week 1 results", exact: true }).waitFor();
+  await page.getByRole("button", { name: /Continue · begin week 2/ }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Close week", exact: true }).waitFor();
+  const persisted = JSON.parse(await readSave());
+  assert.equal(persisted.phase, "play");
+  assert.equal(persisted.week, 2);
   assert.deepEqual(errors, []);
-  console.log("PASS travel, ordered combat, region management and compact options menu");
+  console.log("PASS travel, combat, Settings backdrop dismissal, Ledger safe areas, and week results continuation.");
 } finally {
   await browser.close();
   await server.close();

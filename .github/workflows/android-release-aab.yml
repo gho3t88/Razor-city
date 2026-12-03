@@ -1,8 +1,14 @@
-name: Build Razor City Play Signed Test AAB
-# Internal testing bundles use Google test ads.
+name: Build Razor City Play Signed AAB
+# Automated and internal builds use test ads. Live ads require an explicit manual production build.
 
 on:
   workflow_dispatch:
+    inputs:
+      live_ads:
+        description: 'Enable real AdMob ads for a production candidate only'
+        type: boolean
+        required: true
+        default: false
   push:
     branches: [main, development/post-testing-overhaul]
     paths:
@@ -28,6 +34,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Run gameplay regression tests
+        run: npm test
 
       - name: Build web game
         run: npm run build
@@ -55,20 +64,21 @@ jobs:
           printf '%s' "$RAZOR_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/razor-city-upload.jks"
           keytool -list             -keystore "$RUNNER_TEMP/razor-city-upload.jks"             -storepass "$RAZOR_UPLOAD_PASSWORD"             -alias razorcityupload >/dev/null
 
-      - name: Build signed internal-test AAB
+      - name: Build signed AAB
         working-directory: android
         env:
           RAZOR_PLAY_BILLING_PUBLIC_KEY: ${{ secrets.RAZOR_PLAY_BILLING_PUBLIC_KEY }}
           RAZOR_UPLOAD_KEYSTORE_PATH: ${{ runner.temp }}/razor-city-upload.jks
           RAZOR_UPLOAD_PASSWORD: ${{ secrets.RAZOR_UPLOAD_PASSWORD }}
-        run: ./gradlew bundleRelease -PuseLiveAds=false
+          RAZOR_LIVE_ADS: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ads && 'true' || 'false' }}
+        run: ./gradlew bundleRelease -PuseLiveAds="$RAZOR_LIVE_ADS"
 
       - name: Verify AAB signature
         run: jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Razor-City-Internal-Test-AAB
+          name: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ads && 'Razor-City-Production-Live-Ads-AAB' || 'Razor-City-Internal-Test-AAB' }}
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30

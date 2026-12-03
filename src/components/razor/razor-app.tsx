@@ -22,8 +22,8 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { resumeAudio } from "@/game/audio";
-import { showInterstitial, showPrivacyOptions, showRewarded } from "@/lib/ads";
+import { resumeAudio, pauseAudio, unlockAudio, playSound, setAudioScene, getAudioVolumes, setAudioVolumes, type Volumes } from "@/game/audio";
+import { showInterstitial, showPrivacyOptions, showRewarded, isRewardedInFlight } from "@/lib/ads";
 import { TipSupport } from "./tip-support";
 import { ContactsPanel, ContactPopup } from "./contacts";
 import { CityMap } from "./city-map";
@@ -97,12 +97,50 @@ export function RazorApp() {
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === "visible") resumeAudio();
+      else pauseAudio();
     };
+    const gesture = () => { void unlockAudio(); };
+    const click = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("button:not(:disabled)") && !target.closest(".game-sound")) {
+        void playSound("tick");
+      }
+    };
+    document.addEventListener("pointerdown", gesture, true);
+    document.addEventListener("keydown", gesture, true);
+    document.addEventListener("click", click, true);
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("pointerdown", gesture, true);
+      document.removeEventListener("keydown", gesture, true);
+      document.removeEventListener("click", click, true);
+      document.removeEventListener("visibilitychange", onVis);
+      pauseAudio();
+    };
   }, []);
+  useEffect(() => { if (screen === "start") setAudioScene("menu"); }, [screen]);
 
   return screen === "game" ? <PlayScreen /> : <StartScreen />;
+}
+
+function AudioSettings() {
+  const [volumes, setVolumes] = useState<Volumes>(getAudioVolumes);
+  const muted = useRazor(s=>s.muted);
+  const toggleMute = useRazor(s=>s.toggleMute);
+  const channels: [keyof Volumes,string][] = [["master","Master volume"],["music","Music"],["effects","Sound effects"],["ambience","City ambience"]];
+  return <section className="my-4 rounded-md border border-line bg-panel-2 p-3" aria-label="Audio settings">
+    <h3 className="font-display text-lg text-paper">Audio Settings</h3>
+    {channels.map(([key,label])=><label key={key} className="mt-3 block text-sm text-paper">
+      <span className="flex justify-between"><span>{label}</span><span>{volumes[key]}%</span></span>
+      <input aria-label={label} className="w-full accent-amber-500" type="range" min="0" max="100" value={volumes[key]} onChange={e=>{
+        const updated={...volumes,[key]:Number(e.target.value)};setVolumes(updated);setAudioVolumes(updated);
+      }}/>
+    </label>)}
+    <div className="mt-3 flex flex-wrap gap-2">
+      <button type="button" className={btnGhost} onClick={toggleMute}>{muted?"Unmute":"Mute all"}</button>
+      <button type="button" className={btnGhost} disabled={muted||volumes.master===0||volumes.effects===0} onClick={()=>void playSound("reward")}>Test sound</button>
+    </div>
+  </section>;
 }
 
 function StartScreen() {
@@ -156,7 +194,7 @@ function StartScreen() {
           className="w-full max-w-md rounded-xl border border-line bg-panel/95 p-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (hasSave && !window.confirm("Start a new game? This will overwrite your existing saved progress and cannot be undone.")) return;
+            if (hasSave && !window.confirm("Start a new game? Your existing save will be archived before the new game starts.")) return;
             startNew({ boss, crew, difficulty });
           }}
         >
@@ -174,6 +212,7 @@ function StartScreen() {
               Privacy
             </button>
           </div>
+          <button type="button" className={btnGhost+" mb-3 w-full"} disabled={billingBusy} onClick={() => { if (window.confirm("Restore the most recent archived save? Your current save will be backed up first.")) useRazor.getState().restoreArchivedSave(); }}>Restore archived save</button>
           <label className="mb-3 block text-sm text-mute">
             Your name
             <input
@@ -328,12 +367,15 @@ function PlayScreen() {
   // at the latest open screen so an already-closed dialog cannot be reopened.
   const backHandler = useRef<() => void>(() => {});
   backHandler.current = () => {
-    if (billingBusy) return; // Never interrupt a Google Play purchase.
+    if (billingBusy || isRewardedInFlight()) return; // Never interrupt a purchase or pending ad reward.
+    const factions = document.querySelector<HTMLDetailsElement>(".city-key[open]");
+    if (factions) { factions.open = false; return; }
     if (tutorialStep !== null) { finishTutorial(); return; }
     if (switchOpen) { setSwitchOpen(false); return; }
     if (exitPromptOpen) { setExitPromptOpen(false); return; }
     if (closePromptOpen) { setClosePromptOpen(false); return; }
-    if (game?.phase === "event" || game?.phase === "summary") return;
+    if (game?.phase === "summary") { useRazor.getState().nextWeek(); return; }
+    if (game?.phase === "event") return;
     // These popups require a choice; a hardware Back press must not discard it.
     if (game?.encounters?.pending || (game && combatOf(game).ambush)) return;
     if (watchingFight) { useRazor.getState().dismissFight(); return; }
@@ -389,10 +431,21 @@ function PlayScreen() {
     if (game?.cityMap?.order) setInspectorOpen(false);
   }, [game?.cityMap?.order]);
 
+  useEffect(() => { setAudioScene(watchingFight || (game && combatOf(game).ambush) ? "combat" : inspectorOpen || empireOpen ? "territory" : "street"); }, [watchingFight, game, inspectorOpen, empireOpen]);
   const forcedPopup = !!game && (game.phase !== "play" || !!combatOf(game).ambush || !!game.encounters?.pending || watchingFight);
   const manualPopup = inspectorOpen || settingsOpen || contactsOpen || tradeOpen || inventoryOpen || combatOpen || empireOpen || modal !== "none";
   const promptOpen = closePromptOpen || exitPromptOpen || tutorialStep !== null || switchOpen;
   const backgroundLocked = forcedPopup || manualPopup || promptOpen || billingBusy;
+  // Mandatory outcomes take priority over optional sheets. Close stale
+  // sheets rather than leaving invisible inert controls behind them.
+  useEffect(() => {
+    if (!forcedPopup) return;
+    setInspectorOpen(false); setSettingsOpen(false); setContactsOpen(false);
+    setTradeOpen(false); setInventoryOpen(false); setCombatOpen(false); setEmpireOpen(false);
+    setClosePromptOpen(false); setExitPromptOpen(false); setSwitchOpen(false);
+    setTutorialStep(null);
+    if (modal !== "none") setModal("none");
+  }, [forcedPopup, modal, setModal]);
 
   useEffect(() => {
     if (backgroundLocked) return;
@@ -424,7 +477,7 @@ function PlayScreen() {
         <span><strong>{game.ap}/{game.maxAp}</strong><small>moves</small></span>
       </div>
       <section className="game-map-space" aria-label="City operations">
-        <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} toast={toast} />
+        <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} onSwitch={switchMuted ? undefined : () => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }} switchHasTip={game.week > 1 && switchDismissedWeek !== game.week} toast={toast} />
       </section>
       <nav className="game-bottom" aria-label="Empire actions">
         <button type="button" disabled={!playing || busy} onClick={() => setModal("market")}><Store size={18} />Market</button>
@@ -443,7 +496,7 @@ function PlayScreen() {
         <button type="button" className="combat-opening" onClick={()=>{setSettingsOpen(false);setEmpireOpen(true);}}>Businesses & Crew</button>
         <button type="button" className="combat-opening" onClick={() => { setSettingsOpen(false); setTutorialStep(0); }}>Replay beginning tutorial</button>
         <button type="button" className="combat-opening" onClick={toggleSwitch}>{switchMuted ? "Enable Switch advice" : "Mute Switch advice"}</button>
-        <div className="my-4"><TipSupport /></div>
+        <AudioSettings /><div className="my-4"><TipSupport /></div>
         <button type="button" className={btnGhost} onClick={() => { void showPrivacyOptions(); }}>Privacy choices</button>
       </Sheet>}
 
@@ -485,12 +538,6 @@ function PlayScreen() {
           </section>
         </div>
       )}
-      {!backgroundLocked && !switchMuted && game.week > 1 && switchDismissedWeek !== game.week && (
-        <button type="button" className="fixed bottom-20 right-3 z-[35] max-w-[220px] rounded-xl border border-gold bg-panel px-3 py-2 text-left text-sm text-paper shadow-xl" onClick={() => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }} aria-label="Read Switch's advice">
-          <strong className="block text-gold">Switch has a tip</strong><span className="text-xs text-mute">{switchTip?.title} · Tap to read</span>
-        </button>
-      )}
-      {!backgroundLocked && !switchMuted && <button type="button" className="fixed bottom-20 left-3 z-[34] flex items-center gap-2 rounded-full border border-gold bg-panel px-3 py-2 text-xs text-gold shadow-xl" onClick={() => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }}><SwitchPortrait size={24} /> Switch</button>}
       {switchOpen && switchTip && (
         <div className="fixed inset-0 z-[115] flex items-center justify-center bg-ink/85 p-4">
           <section role="dialog" aria-modal="true" aria-label="Advice from Switch" className="w-full max-w-md rounded-xl border border-gold bg-panel p-5">
@@ -885,15 +932,15 @@ function Portrait({ src, alt }: { src: string; alt: string }) {
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/80 p-3 sm:items-center">
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/80 p-3 sm:items-center" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <article role="dialog" aria-modal="true" aria-label={title} className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel">
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="font-display text-2xl tracking-wide">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md border border-line">
             <X className="size-4" />
           </button>
         </header>
-        <div className="overflow-y-auto p-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
       </article>
     </div>
   );
@@ -913,6 +960,7 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
     try {
       const earned = await showRewarded();
       if (earned) grantAdReward();
+      else useRazor.setState({ toast: "No completed sponsor ad. No cash was awarded; try again when an ad is available." });
     } finally {
       adLock.current = false;
       setAdBusy(false);
@@ -977,12 +1025,12 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
   const worth = netWorth(game);
   if (confirmBurn) return (
     <Sheet title="DELETE SAVED GAME?" onClose={() => setConfirmBurn(false)}>
-      <p role="alert" className="text-paper">This permanently deletes {game.boss} · {game.crew}, week {game.week}, including {money(game.cash)}, inventory and all progress. It cannot be undone.</p>
+      <p role="alert" className="text-paper">This removes the active save for {game.boss} · {game.crew}, week {game.week}, including {money(game.cash)}, inventory and all progress from the active slot. A local recovery snapshot is retained.</p>
       <p className="mt-2 text-sm text-mute">To leave without deleting, cancel and use Save &amp; main menu instead.</p>
       {toast && <p role="status" className="mt-2 text-blood">{toast}</p>}
       <div className="mt-5 grid grid-cols-2 gap-3">
         <button type="button" className={btnGold} onClick={() => setConfirmBurn(false)}>Keep my save</button>
-        <button type="button" className={btnDanger} onClick={() => abandon(true)}>Permanently delete save</button>
+        <button type="button" className={btnDanger} onClick={() => abandon(true)}>Remove active save</button>
       </div>
     </Sheet>
   );
@@ -1113,7 +1161,7 @@ function SummarySheet() {
           </ul>
           <p className="mt-3 text-sm text-mute">Alive crews: {aliveGangs(game).length}. Your blocks: {game.districts.filter((d) => d.owner === "player").length}.</p>
         </div>
-        <div className="border-t border-line p-3">
+        <div className="shrink-0 border-t border-line p-3">
           <button type="button" className={`${btnGold} w-full font-display text-lg tracking-wide`} onClick={() => {
             // Never block the next week on an ad SDK that may fail to resolve.
             if (useRazor.getState().game?.phase !== "summary") return;
