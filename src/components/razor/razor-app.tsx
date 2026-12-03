@@ -368,6 +368,8 @@ function PlayScreen() {
   const backHandler = useRef<() => void>(() => {});
   backHandler.current = () => {
     if (billingBusy) return; // Never interrupt a Google Play purchase.
+    const factions = document.querySelector<HTMLDetailsElement>(".city-key[open]");
+    if (factions) { factions.open = false; return; }
     if (tutorialStep !== null) { finishTutorial(); return; }
     if (switchOpen) { setSwitchOpen(false); return; }
     if (exitPromptOpen) { setExitPromptOpen(false); return; }
@@ -475,9 +477,8 @@ function PlayScreen() {
         <span><strong>{game.ap}/{game.maxAp}</strong><small>moves</small></span>
       </div>
       <section className="game-map-space" aria-label="City operations">
-        <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} toast={toast} />
+        <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} onSwitch={switchMuted ? undefined : () => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }} switchHasTip={game.week > 1 && switchDismissedWeek !== game.week} toast={toast} />
       </section>
-      {!backgroundLocked && !switchMuted && <div className="flex shrink-0 justify-end px-2 py-1"><button type="button" className="flex items-center gap-2 rounded-full border border-gold bg-panel px-3 py-1 text-xs text-gold" onClick={() => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }}><SwitchPortrait size={24} /> {game.week > 1 && switchDismissedWeek !== game.week ? "Switch has a tip" : "Switch"}</button></div>}
       <nav className="game-bottom" aria-label="Empire actions">
         <button type="button" disabled={!playing || busy} onClick={() => setModal("market")}><Store size={18} />Market</button>
         <button type="button" onClick={() => setInventoryOpen(true)}><Package size={18} />Inventory</button>
