@@ -212,6 +212,7 @@ function StartScreen() {
               Privacy
             </button>
           </div>
+          <button type="button" className={btnGhost+" mb-3 w-full"} disabled={billingBusy} onClick={() => { if (window.confirm("Restore the most recent archived save? Your current save will be backed up first.")) useRazor.getState().restoreArchivedSave(); }}>Restore archived save</button>
           <label className="mb-3 block text-sm text-mute">
             Your name
             <input
