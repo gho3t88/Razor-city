@@ -27,6 +27,7 @@ export function CityMap({ game, onManage, onTrade, onGear, toast }: { game: Game
   const [planning, setPlanning] = useState(false);
   const [stops, setStops] = useState<string[]>([]);
   const [zoom, setZoom] = useState(false);
+  const pinch = useRef<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [soldiers, setSoldiers] = useState(4);
   const map = cityMapOf(game);
@@ -95,7 +96,16 @@ export function CityMap({ game, onManage, onTrade, onGear, toast }: { game: Game
           });
         }}>{zoom ? "Fit city" : "Zoom +"}</button>
       </div>
-      <div ref={scroll} className="city-scroll" tabIndex={zoom ? 0 : undefined} aria-label="City map; zoom and drag to explore streets">
+      <div ref={scroll} className="city-scroll" tabIndex={zoom ? 0 : undefined} aria-label="City map; pinch or use zoom button, then drag to explore streets"
+        onTouchStart={e => { if (e.touches.length === 2) pinch.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }}
+        onTouchMove={e => {
+          if (e.touches.length !== 2 || pinch.current === null) return;
+          const distance = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (distance > pinch.current * 1.2) { setZoom(true); pinch.current = distance; }
+          else if (distance < pinch.current * .8) { setZoom(false); pinch.current = distance; }
+        }}
+        onTouchEnd={e => { if (e.touches.length < 2) pinch.current = null; }}
+        onTouchCancel={() => { pinch.current = null; }}>
         <svg className={`city-svg ${zoom ? "city-zoom" : ""}`} viewBox="0 0 660 620" aria-label="Razor City district map">
           <defs>
             <pattern id="water-lines" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6h12" stroke="#36748a" strokeWidth="1" /></pattern>
