@@ -36,7 +36,7 @@ jobs:
           npx cap init 'Razor City 2.0 Preview' com.hollowdocksgames.razorcity.livingcity --web-dir dist
           npx cap add android
           npx cap sync android
-          sed -i 's/versionCode 1/versionCode 5/; s/versionName "1.0"/versionName "0.5"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 6/; s/versionName "1.0"/versionName "0.6"/' android/app/build.gradle
           grep -F 'com.hollowdocksgames.razorcity.livingcity' android/app/build.gradle
       - uses: actions/cache@v4
         with:
