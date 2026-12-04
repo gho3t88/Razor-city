@@ -16,6 +16,17 @@ try{
  await page.mouse.click(target.x,target.y);
  await page.waitForFunction(b=>Math.abs(window.__hollowDocks.crewPosition(1).x-b.x)>.4,before,{timeout:30000});
  await page.screenshot({path:'day-preview.png'});
+ await page.getByRole('button',{name:'Inspect crew',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.inspectState().inspecting),true);
+ assert.ok(await page.evaluate(()=>window.__hollowDocks.inspectState().distance<8));
+ for(const [i,name] of ['Switch','Jax','Mina'].entries()){
+   await page.getByRole('button',{name,exact:true}).click();
+   assert.equal(await page.evaluate(()=>window.__hollowDocks.inspectState().selected),i);
+   assert.equal(await page.evaluate(j=>window.__hollowDocks.crewProfile(j).name,i),name);
+   await page.screenshot({path:name.toLowerCase()+'-preview.png'});
+ }
+ await page.getByRole('button',{name:'District view',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.inspectState().inspecting),false);
  await page.getByRole('button',{name:'Night',exact:true}).click();
  await page.getByRole('button',{name:'Day',exact:true}).waitFor();
  await page.getByRole('button',{name:'High',exact:true}).click();
@@ -32,5 +43,5 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.screenshot({path:'mobile-preview.png'});
  assert.deepEqual(errors,[]);
- console.log('PASS WebGL initialization, crew movement, night mode, graphics setting, camera controls and mobile viewport');
+ console.log('PASS WebGL initialization, crew movement, night mode, graphics setting, camera controls, crew inspection and mobile viewport');
 }finally{await browser?.close();server.kill();}
