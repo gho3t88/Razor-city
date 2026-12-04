@@ -49,7 +49,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
   const fighting = !!order && (order.kind === "attack" || order.kind === "ambush") && now >= order.arrivesAt;
   const free = freeMuscle(game);
   const send = Math.min(soldiers, free);
-  const owner = selected.owner === "player" ? "YOUR TERRITORY" : selected.owner === "neutral" ? "OPEN TERRITORY" : game.gangs[selected.owner].name.toUpperCase();
+  const owner = selected.owner === "player" ? t("YOUR TERRITORY") : selected.owner === "neutral" ? t("OPEN TERRITORY") : game.gangs[selected.owner].name.toUpperCase();
   const target = order ? game.districts.find(d => d.id === order.route[order.route.length - 1]) : null;
 
   useEffect(() => {
@@ -103,8 +103,8 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
             const el = scroll.current;
             if (el) { const p = districtPoint(selected); el.scrollTo({ left: p.x / 660 * 900 - el.clientWidth / 2, top: p.y / 620 * 845 - el.clientHeight / 2 }); }
           });
-        }}>{zoom ? "Fit city" : "Zoom +"}</button>
-        {onSwitch && <button type="button" className={`${control} city-switch`} onClick={onSwitch} aria-label={switchHasTip ? t("Switch has a tip") : "Switch"}><img src="/characters/switch.webp" alt="" /><span>Switch{switchHasTip ? " · !" : ""}</span></button>}
+        }}>{t(zoom ? "Fit city" : "Zoom +")}</button>
+        {onSwitch && <button type="button" className={`${control} city-switch`} onClick={onSwitch} aria-label={switchHasTip ? t("Switch has a tip") : "Switch"}><img src="/characters/switch.webp" alt="" /><span>{"Switch"}{switchHasTip ? " · !" : ""}</span></button>}
       </div>
       <div ref={scroll} className="city-scroll" tabIndex={zoom ? 0 : undefined} aria-label={t("City map; pinch or use zoom button, then drag to explore streets")}
         onTouchStart={e => { if (e.touches.length === 2) pinch.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }}
@@ -202,7 +202,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
       <div className="city-orders">
         <div className="city-selection"><div><p className="city-eyebrow" style={{ color: colors[selected.owner] }}>{owner}</p><h3>{selected.name}</h3></div><span>{busy ? t("ORDER ACTIVE") : `${t("Defense")} ${selected.defense}`}</span></div>
         {regionEvent(game,selected.id)&&<p className="city-event-strip">{t(regionEvent(game,selected.id)!.name)} · {t("Local market & travel effects")}</p>}
-        <div className="city-market-note"><span>{localMarket.eventProduct ? `${PRODUCTS[localMarket.eventProduct].name} ${localMarket.event === "surge" ? `▲ ${t("PRICE SPIKE")}` : `▼ ${t("PRICE DROP")}`}`  : t("LOCAL PRICES & DEMAND")}</span><span>Dust ${localMarket.products.dust.sell}/{t("unit")}</span></div>
+        <div className="city-market-note"><span>{localMarket.eventProduct ? `${PRODUCTS[localMarket.eventProduct].name} ${localMarket.event === "surge" ? `▲ ${t("PRICE SPIKE")}` : `▼ ${t("PRICE DROP")}`}`  : t("LOCAL PRICES & DEMAND")}</span><span>{PRODUCTS.dust.name} ${localMarket.products.dust.sell}/{t("unit")}</span></div>
         <div className="city-action-row">
           <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2 || (!stops.length && selected.id === map.locationId)} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>{t(!stops.length && selected.id === map.locationId ? "Already here" : stops.length ? "Travel route" : "Travel here")}</button>
           <button type="button" className={control} aria-pressed={planning} disabled={busy || game.phase !== "play"} onClick={() => { setPlanning(!planning); setStops([]); }}>{t(planning ? "Cancel route" : "Waypoints")}</button>
