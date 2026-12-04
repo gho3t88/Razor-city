@@ -94,9 +94,9 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
   return (
     <div className="city-shell">
       <div className="city-heading">
-        <span className="city-eyebrow">CITY OPERATIONS</span>
+        <span className="city-eyebrow">{t("CITY OPERATIONS")}</span>
         <button type="button" className={`${control} city-gear-button`} onClick={onGear} aria-label="Black market and training">Gear · L{levelOf(game)}</button>
-        <details ref={factions} className="city-key"><summary>{t("Factions")}</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>Close factions</button></div></details>
+        <details ref={factions} className="city-key"><summary>{t("Factions")}</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>{t("Close factions")}</button></div></details>
         <button type="button" className={control} aria-pressed={zoom} onClick={() => {
           setZoom(!zoom);
           if (!zoom) requestAnimationFrame(() => {
@@ -188,13 +188,13 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
                     <g className={`city-soldier soldier-${i}`}><ellipse rx="5" ry="3" cy="4" fill="#060c10" /><path d="M-2 2l-2 5m5-5l2 5" stroke={left ? "#d4af64" : "#ee816f"} strokeWidth="2" /><rect x="-4" y="-4" width="8" height="8" rx="2" fill={left ? "#d4af64" : "#ee816f"} /><circle cy="-6" r="3" fill="#d7c2a3" /><path d="M2-2h9" stroke="#d6dcd6" strokeWidth="2" /><path className="city-gunfire" d="M13-2h10m-8-3l5 6" stroke="#ffe4a0" strokeWidth="1.5" /></g>
                   </g>;
                 })}
-                <text textAnchor="middle" y="-47" fill="#ffab8f" fontSize="11" fontWeight="700">STREET BATTLE</text>
+                <text textAnchor="middle" y="-47" fill="#ffab8f" fontSize="11" fontWeight="700">{t("STREET BATTLE")}</text>
               </g>
             ) : <g transform={`translate(${point.x},${point.y})`}>
               <circle r="21" className="city-crew-halo" />
               <path d="M0-16L14-8V7L0 17-14 7V-8Z" fill="#111b20" stroke="#e0b15a" strokeWidth="2" />
               <path d="M-7-5L0 5 7-5M0 5v5" fill="none" stroke="#f3d291" strokeWidth="2.5" />
-              <text textAnchor="middle" y="32" fill="#f3d291" fontSize="10" fontWeight="700">YOUR CREW</text>
+              <text textAnchor="middle" y="32" fill="#f3d291" fontSize="10" fontWeight="700">{t("YOUR CREW")}</text>
             </g>}
           </g>
         </svg>
