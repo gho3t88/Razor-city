@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {ROAD} from './road-layout.js';
 export function createStreetDetails(scene){
  const root=new T.Group();root.name='Industrial streetscape';scene.add(root);
  const dummy=new T.Object3D(), batches=new Map();
@@ -6,7 +7,7 @@ export function createStreetDetails(scene){
  const geometries={box:new T.BoxGeometry(1,1,1),round:new T.CylinderGeometry(.5,.5,1,12),sphere:new T.IcosahedronGeometry(.5,1)};
  function add(mat,shape,x,y,z,w,h,d,ry=0){const key=mat+'/'+shape;if(!batches.has(key))batches.set(key,[]);batches.get(key).push([x,y,z,w,h,d,ry]);}
  // Street markings, outside the encounter rules: visual only.
- for(const z of [-10.9,10.9])for(let x=-34;x<=34;x+=4.7)add('paint','box',x,.021,z,2.1,.009,.075);
+ for(const z of [ROAD.lanes[0]+1.65,ROAD.lanes[1]-1.65])for(let x=-34;x<=34;x+=4.7)add('paint','box',x,.021,z,2.1,.009,.075);
  for(const x of [-15.9,15.9])for(let z=-11.4;z<=11.4;z+=.82)add('paint','box',x,.023,z,.72,.009,.30);
  // Concrete bollards, benches, waste bins, signposts, planter boxes.
  for(const side of [-1,1]){
