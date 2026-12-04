@@ -1,6 +1,7 @@
 import ts from "typescript";
 import fs from "node:fs";
 const dir="src/components/razor";
+let total=0;
 for(const file of fs.readdirSync(dir).filter(f=>f.endsWith(".tsx"))){
  const path=dir+"/"+file;
  const source=ts.createSourceFile(path,fs.readFileSync(path,"utf8"),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
@@ -14,5 +15,8 @@ for(const file of fs.readdirSync(dir).filter(f=>f.endsWith(".tsx"))){
   ts.forEachChild(node,walk);
  }
  walk(source);
- if(gaps.size)console.log(file+"\n"+[...gaps].map(s=>"  "+s).join("\n"));
+ if(gaps.size){total+=gaps.size;console.error(file+"\n"+[...gaps].map(s=>"  "+s).join("\n"));}
 }
+
+if(total)throw new Error(`${total} untranslated static JSX entries`);
+console.log("PASS no untranslated static JSX or accessibility attributes in game components");
