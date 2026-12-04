@@ -25,3 +25,6 @@ Continue from prototype/2.0-living-city; inspect the latest prototype workflow a
 
 ## Checkpoint 02: Environmental detail
 Added batched waterfront rails, drainage and roof details, warm window materials, distant skyline, optional animated rain, wet asphalt and stylized puddles. Rain density respects graphics quality. Added browser weather-toggle assertions and a rain preview. No external assets or new dependencies. Puddle highlights are not physically accurate reflections. Characters remain procedural placeholders. Physical Android performance is not measured.
+
+## Checkpoint 03: Articulated crew
+Switch, Jax and Mina now have distinct procedural body proportions, clothing, facial features and hairstyles, articulated shoulders, elbows, knees and ankles, and blended walking and idle poses. Inspect crew mode follows the chosen character and permits close orbit/zoom; street orders are disabled during inspection to avoid accidental movement. Added profile and inspection assertions plus character preview screenshots. These are original procedural models, not sculpted photorealistic or motion-captured assets; combat and Android performance still require work.
