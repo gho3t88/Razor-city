@@ -19,7 +19,7 @@ export function setLanguage(value: Preference) {
   notify();
 }
 export function useLanguage() {
-  const language = useSyncExternalStore(subscribe, activeLanguage, () => "en");
+  const language = useSyncExternalStore(subscribe, activeLanguage, () => "en" as Language);
   useEffect(() => { document.documentElement.lang = language === "zh" ? "zh-Hans" : language; },[language]);
   useEffect(() => { window.addEventListener("languagechange",notify); return () => window.removeEventListener("languagechange",notify); },[]);
   return language;
