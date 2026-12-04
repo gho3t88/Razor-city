@@ -100,7 +100,7 @@ for(let i=0;i<12;i++)pallet(i<6?-18.8:18.8,-10+(i%6)*3.6);
 function lamp(x,z){const g=group(x,0,z);mesh(g,new T.CylinderGeometry(.06,.1,5.1,8),steel,0,2.55,0);cube(g,1.1,.13,.16,.48,5.05,0,steel);cube(g,.45,.15,.24,.9,4.96,0,lit);if(Math.abs(x)<=8)placeModel('street_lamp_02',g,{height:5.1,angle:z<0?Math.PI:0,replace:[...g.children]});}
 for(let x=-32;x<=32;x+=8){lamp(x,-13.6);lamp(x,13.6);}
 const lamps=[];for(const [x,z] of [[-12,-13.5],[12,-13.5],[-12,13.5],[12,13.5]]){const p=new T.PointLight(0xffb36c,0,17,1.8);p.position.set(x,4.7,z);scene.add(p);lamps.push(p);}
-function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math.PI/2;const m=mat(color,.44,.32);rounded(g,1.85,.70,4.1,0,.65,0,m,.23);
+function vehicle(x,z,color,truck=false,modelId=null){const g=group(x,.04,z);g.rotation.y=Math.PI/2;const m=mat(color,.44,.32);rounded(g,1.85,.70,4.1,0,.65,0,m,.23);
  const cabinZ=truck?1.0:0,cabinLength=truck?1.5:2.0;
  // Taper the cabin toward the roof for a sloping windshield and side windows.
  const profile=new T.Shape();profile.moveTo(-cabinLength/2,0);profile.lineTo(cabinLength/2,0);profile.lineTo(cabinLength*.30,.62);profile.lineTo(-cabinLength*.32,.62);profile.closePath();
@@ -115,8 +115,9 @@ function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math
  if(truck)cube(g,1.86,1.5,2.4,0,1.36,-.95,trim);
  for(let side of [-1,1])for(let z of [-1.25,1.25]){const w=mesh(g,new T.CylinderGeometry(.38,.38,.24,12),dark,side*.89,.38,z);w.rotation.z=Math.PI/2;const rim=mesh(g,new T.CylinderGeometry(.19,.19,.25,10),steel,side*.89,.38,z);rim.rotation.z=Math.PI/2;}
  for(const side of [-1,1]){cube(g,.37,.18,.08,side*.62,.74,2.08,lit);cube(g,.34,.16,.08,side*.62,.75,-2.08,mat(0x923c35));}
+ if(modelId)placeModel(modelId,g,{length:modelId==='minivan90'?4.7:4.4,replace:[...g.children]});
  return g;}
-vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37);const parked=vehicle(-10,-14.2,0x4e5d65);placeModel('covered_car',parked,{length:4.4,replace:[...parked.children]});
+vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37,false,'sedan90');const parked=vehicle(-10,-14.2,0x4e5d65);placeModel('covered_car',parked,{length:4.4,replace:[...parked.children]});
 const detailProps=group(0,0,0);for(const [x,z] of [[-17,15.3],[17,-15.3]])placeModel('fire_hydrant',detailProps,{x,z,height:.84});for(const [x,z] of [[-20,5],[20,-7]])placeModel('metal_trash_can',detailProps,{x,z,height:1.1});
 const traffic=createTraffic({scene,makeVehicle:vehicle});
 const streetDetails=createStreetDetails(scene);
