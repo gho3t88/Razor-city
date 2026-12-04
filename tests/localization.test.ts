@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {languages, rows, resolveLanguage, translate, formatTranslation} from "../src/lib/localization-catalog";
+import {languages, rows, resolveLanguage, translate, translateMessage, formatTranslation} from "../src/lib/localization-catalog";
 assert.equal(languages.length,11);
 assert.equal(new Set(rows.map(row=>row[0])).size,rows.length);
 for(const row of rows){
@@ -23,3 +23,8 @@ for(const row of rows){
 }
 assert.equal(formatTranslation("ja","Buy {quantity} {product} for {price}?",{quantity:5,product:"Test",price:"$20"}),"Testを5個、$20で購入しますか？");
 assert.equal(formatTranslation("en","Week {week} results",{week:3}),"Week 3 results");
+
+assert.equal(translateMessage("es","Bought 12 Yellow Dust for $240."),"Compraste 12 de Yellow Dust por $240.");
+assert.equal(translateMessage("ja","Boss, we've got 2 wounded. Get them patched up before the next week."),"ボス、負傷者が2人いる。来週までに治療してくれ。");
+assert.equal(translateMessage("en","Bought 12 Yellow Dust for $240."),"Bought 12 Yellow Dust for $240.");
+assert.equal(translateMessage("de","Unrecognized sentence."),"Unrecognized sentence.");
