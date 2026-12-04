@@ -81,5 +81,5 @@ export function createCampaignView({canAct}){
  }
  function open(id){station=id;panel.hidden=false;render();}
  function close(){station=null;panel.hidden=true;render();}
- render();return {open,close,render,snapshot:()=>{const g=campaign.state();return g?{week:g.week,phase:g.phase,cash:g.cash,ap:g.ap,stash:{...g.stash},crewCounts:{...g.crewCounts},hollow:{...g.districts.find(d=>d.id==='hollow')}}:null;}};
+ render();return {open,close,render,snapshot:()=>{const g=campaign.state();return g?{week:g.week,phase:g.phase,cash:g.cash,ap:g.ap,stash:{...g.stash},crewCounts:{...g.crewCounts},availableSoldiers:freeMuscle(g),hollow:{...g.districts.find(d=>d.id==='hollow')}}:null;}};
 }
