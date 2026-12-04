@@ -22,3 +22,6 @@ Run: `npm install`, `npm test`, `npm run dev` from this folder. Build: `npm run 
 
 ## Resume
 Continue from prototype/2.0-living-city; inspect the latest prototype workflow and screenshot artifact first. The first checkpoint is a rendering experiment, not a complete game or production update.
+
+## Checkpoint 02: Environmental detail
+Added batched waterfront rails, drainage and roof details, warm window materials, distant skyline, optional animated rain, wet asphalt and stylized puddles. Rain density respects graphics quality. Added browser weather-toggle assertions and a rain preview. No external assets or new dependencies. Puddle highlights are not physically accurate reflections. Characters remain procedural placeholders. Physical Android performance is not measured.
