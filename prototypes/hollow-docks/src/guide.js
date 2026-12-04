@@ -1,7 +1,7 @@
-const KEY='razor-city-2-guide-v1';
+const KEY='razor-city-2-guide-v2';
 const lessons=[
  {title:'Welcome to Hollow Docks',body:"You're the boss of Hollow Kings. Your job is to grow your business, protect your territory and keep the crew alive. I'm Switch, your advisor.",label:'Meet your crew'},
- {title:'You give the orders',body:"Jax and Mina are your crew. You don't need to walk each character around to run the business. Squad controls are for exploration and practice combat.",label:'Learn the business'},
+ {title:'You give the orders',body:"You're the boss, not a playable character. Recruit soldiers at headquarters. In practice combat, command your available soldiers together. Tap the ground to move the squad and red enemy markers to attack.",label:'Learn the business'},
  {title:'Headquarters is your command center',body:"Use Storage to buy and sell stock, Planning to protect your territory, Crew lounge to hire or treat soldiers, and Office to close the week. Your campaign progress saves automatically.",label:'Enter headquarters'}
 ];
 export function createGuide({enterHQ}){
