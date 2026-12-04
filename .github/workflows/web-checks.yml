@@ -1,7 +1,7 @@
 name: Check city map and game build
 on:
   push:
-    branches: [qa/final-testing-fixes]
+    branches: [qa/final-testing-fixes, qa/1.12-localization-release]
   pull_request:
     branches: [main, feature/city-operations-map, development/post-testing-overhaul]
   workflow_dispatch:
@@ -17,6 +17,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: node tests/localization-check.mjs
       - run: node tests/layout-check.mjs
       - run: node tests/contacts-check.mjs
       - run: node tests/region-market-check.mjs
