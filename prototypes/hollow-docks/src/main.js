@@ -10,6 +10,7 @@ import {createTraffic} from './traffic.js';
 import {createCampaignView} from './campaign.js';
 import {createGuide} from './guide.js';
 import {createStreetDetails} from './street-details.js';
+import {placeModel,modelStatus} from './authored-models.js';
 import {createObjectives} from './objectives.js';
 import {applyPhotographicMaterials,pbrStatus} from './materials.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -72,10 +73,12 @@ function warehouse(x,z,w,d,h,label){
  rounded(g,w+.55,.18,.18,0,h+rise,0,steel,.04);
  for(const side of [-1,1]){rounded(g,w+.5,.16,.18,0,h-.05,side*(d/2+.16),steel,.04);for(const xx of [-w/2+.35,w/2-.35])mesh(g,new T.CylinderGeometry(.055,.055,h,8),steel,xx,h/2,side*(d/2+.18));}
  for(let i=-w/2+.25;i<w/2;i+=2.8)cube(g,.16,h+.1,.24,i,h/2,d/2+.08,trim);
- for(let i=-w/2+1.3;i<w/2-1;i+=2.8){cube(g,1.65,1.05,.10,i,h*.68,d/2+.21,glass);cube(g,.055,1.05,.04,i,h*.68,d/2+.28,steel);cube(g,1.65,.055,.04,i,h*.68,d/2+.28,steel);}
+ for(let i=-w/2+1.3;i<w/2-1;i+=2.8){rounded(g,1.88,1.28,.14,i,h*.68,d/2+.12,trim,.04);cube(g,1.65,1.05,.10,i,h*.68,d/2+.21,glass);for(const dx of [-.55,0,.55])cube(g,.055,1.05,.04,i+dx,h*.68,d/2+.28,steel);cube(g,1.65,.055,.04,i,h*.68,d/2+.28,steel);rounded(g,1.98,.15,.34,i,h*.68-.61,d/2+.17,trim,.035);rounded(g,1.98,.14,.28,i,h*.68+.62,d/2+.15,steel,.035);}
  for(let side of [-1,1])for(let i=-d/2+1;i<d/2-1;i+=3){cube(g,.10,1.05,1.7,side*(w/2+.06),h*.68,i,glass);}
- cube(g,4.1,3.6,.2,0,1.8,d/2+.15,steel);
- for(let i=0;i<13;i++)cube(g,4.0,.026,.08,0,.25+i*.25,d/2+.29,dark);
+ const shutterParts=[cube(g,4.1,3.6,.2,0,1.8,d/2+.15,steel)];
+ for(let i=0;i<13;i++)shutterParts.push(cube(g,4.0,.026,.08,0,.25+i*.25,d/2+.29,dark));
+ if(label==='HOLLOW FREIGHT'||label==='DOCK 04')placeModel('rollershutter_window_01',g,{z:d/2+.32,width:4.1,replace:shutterParts});
+ if(label==='HOLLOW FREIGHT'||label==='CUSTOMS')placeModel('security_camera_02',g,{x:w/2-.7,y:3.6,z:d/2+.38,length:.65});
  cube(g,4.7,.30,1.4,0,3.8,d/2+.56,steel);
  const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#272c2d';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#ad9770';ctx.lineWidth=4;ctx.strokeRect(5,5,502,86);ctx.font='bold 39px sans-serif';ctx.fillStyle='#d6c9a6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,48);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
  mesh(g,new T.PlaneGeometry(5.3,1),new T.MeshStandardMaterial({map:texture,roughness:.9}),0,4.55,d/2+.31);
@@ -94,7 +97,7 @@ function crane(x,z){const g=group(x,0,z);const m=mat(0x97804e,.75,.2);for(const 
 crane(-29,-21);crane(30,-21);
 function pallet(x,z){const g=group(x,0,z);for(let i=0;i<5;i++)cube(g,.24,.10,1.2,-.48+i*.24,.23,0,wood);for(let i=-1;i<=1;i++)cube(g,1.2,.16,.17,0,.08,i*.4,wood);cube(g,.78,.66,.78,0,.62,0,mat(0x927754));}
 for(let i=0;i<12;i++)pallet(i<6?-18.8:18.8,-10+(i%6)*3.6);
-function lamp(x,z){const g=group(x,0,z);mesh(g,new T.CylinderGeometry(.06,.1,5.1,8),steel,0,2.55,0);cube(g,1.1,.13,.16,.48,5.05,0,steel);cube(g,.45,.15,.24,.9,4.96,0,lit);}
+function lamp(x,z){const g=group(x,0,z);mesh(g,new T.CylinderGeometry(.06,.1,5.1,8),steel,0,2.55,0);cube(g,1.1,.13,.16,.48,5.05,0,steel);cube(g,.45,.15,.24,.9,4.96,0,lit);if(Math.abs(x)<=8)placeModel('street_lamp_02',g,{height:5.1,angle:z<0?Math.PI:0,replace:[...g.children]});}
 for(let x=-32;x<=32;x+=8){lamp(x,-13.6);lamp(x,13.6);}
 const lamps=[];for(const [x,z] of [[-12,-13.5],[12,-13.5],[-12,13.5],[12,13.5]]){const p=new T.PointLight(0xffb36c,0,17,1.8);p.position.set(x,4.7,z);scene.add(p);lamps.push(p);}
 function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math.PI/2;const m=mat(color,.44,.32);rounded(g,1.85,.70,4.1,0,.65,0,m,.23);
@@ -113,7 +116,8 @@ function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math
  for(let side of [-1,1])for(let z of [-1.25,1.25]){const w=mesh(g,new T.CylinderGeometry(.38,.38,.24,12),dark,side*.89,.38,z);w.rotation.z=Math.PI/2;const rim=mesh(g,new T.CylinderGeometry(.19,.19,.25,10),steel,side*.89,.38,z);rim.rotation.z=Math.PI/2;}
  for(const side of [-1,1]){cube(g,.37,.18,.08,side*.62,.74,2.08,lit);cube(g,.34,.16,.08,side*.62,.75,-2.08,mat(0x923c35));}
  return g;}
-vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37);vehicle(-10,-14.2,0x4e5d65);
+vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37);const parked=vehicle(-10,-14.2,0x4e5d65);placeModel('covered_car',parked,{length:4.4,replace:[...parked.children]});
+const detailProps=group(0,0,0);for(const [x,z] of [[-17,15.3],[17,-15.3]])placeModel('fire_hydrant',detailProps,{x,z,height:.84});for(const [x,z] of [[-20,5],[20,-7]])placeModel('metal_trash_can',detailProps,{x,z,height:1.1});
 const traffic=createTraffic({scene,makeVehicle:vehicle});
 const streetDetails=createStreetDetails(scene);
 const people=[];const hits=[];let selected=0;
@@ -187,4 +191,4 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  if(inspecting){const next=people[selected].root.position.clone().add(new T.Vector3(0,1,0));const delta=next.clone().sub(focusTarget);camera.position.add(delta);controls.target.add(delta);focusTarget.copy(next);}
  traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt);atmosphere.update(dt);controls.update();objectives.refresh();updatePin();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open(),squadOpen}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},modelState:()=>({...modelStatus}),streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open(),squadOpen}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
