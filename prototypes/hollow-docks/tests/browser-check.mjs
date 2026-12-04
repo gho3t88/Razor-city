@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4178','--strictPort'],{stdio:'inherit'});
+let browser;
+try{
+ for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:4178')).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1000,height:700}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4178');
+ await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
+ await page.getByRole('button',{name:'Jax',exact:true}).click();
+ assert.equal(await page.locator('#selection').textContent(),'Jax');
+ const before=await page.evaluate(()=>window.__hollowDocks.crewPosition(1));
+ await page.evaluate(()=>window.__hollowDocks.move(1,2,4));
+ await page.waitForFunction(b=>Math.abs(window.__hollowDocks.crewPosition(1).x-b.x)>.4,before,{timeout:30000});
+ await page.screenshot({path:'day-preview.png'});
+ await page.getByRole('button',{name:'Night',exact:true}).click();
+ await page.getByRole('button',{name:'Day',exact:true}).waitFor();
+ await page.getByRole('button',{name:'High',exact:true}).click();
+ await page.getByRole('button',{name:'Low',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Rotate',exact:true}).click();
+ await page.screenshot({path:'night-preview.png'});
+ await page.setViewportSize({width:393,height:760});
+ await page.getByRole('button',{name:'Reset view'}).click();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.screenshot({path:'mobile-preview.png'});
+ assert.deepEqual(errors,[]);
+ console.log('PASS WebGL initialization, crew movement, night mode, graphics setting, camera controls and mobile viewport');
+}finally{await browser?.close();server.kill();}
