@@ -46,7 +46,7 @@ export function TipSupport() {
     <button type="button" onClick={() => setOpen(true)} className="min-h-11 rounded-md border border-gold/70 bg-ink/80 px-3 py-2 text-sm font-medium text-gold">{t("Tip the Developer")}</button>
     {open && <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setOpen(false)}>
       <section role="dialog" aria-modal="true" aria-label={t("Tip the Developer")} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-xl border border-gold/50 bg-panel p-5 text-paper shadow-2xl">
-        <h2 className="font-display text-2xl text-gold">SUPPORT RAZOR CITY</h2>
+        <h2 className="font-display text-2xl text-gold">{t("SUPPORT RAZOR CITY")}</h2>
         <p className="mt-2 text-sm text-mute">Enjoying the game? An optional tip supports future development. It gives no game items or advantages.</p>
         <div className="mt-4 grid gap-2">{products.map((product) => <button key={product.id} type="button" disabled={busy} onClick={() => tip(product.id)} className="min-h-12 rounded-md border border-line bg-ink px-3 text-left disabled:opacity-50">{labels[product.id] ?? 'Tip'} · {product.price}</button>)}</div>
         {message && <p role="status" className="mt-3 text-sm text-gold">{message}</p>}
