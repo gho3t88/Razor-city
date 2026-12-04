@@ -3182,3 +3182,7 @@ export function resolveLanguage(locale: string): Language {
  return languages.find(l=>l===base) ?? 'en';
 }
 export function translate(language: Language,key: string): string {return lookup.get(key)?.[languages.indexOf(language)] || key;}
+
+export function formatTranslation(language: Language, key: string, values: Record<string,string|number>): string {
+ return translate(language,key).replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g,(token,name:string)=>Object.hasOwn(values,name)?String(values[name]):token);
+}
