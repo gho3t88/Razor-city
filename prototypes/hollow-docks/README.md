@@ -43,3 +43,6 @@ The 3D HQ now uses the original game's createGame, region market, recruiting, st
 
 ## Checkpoint 08: First device feedback
 Switch introduces the boss role and HQ stations through a first-launch briefing; the guide can be reopened. Squad selection is collapsed outside combat by default, and exploration movement requires explicit squad mode. Vehicles have rounded bodywork, sloped windows and trim, roofs have pitched profiles, and ground textures have cracks and stains. These are incremental improvements to procedural assets, not final art. Further quality requires a licensed authored environment/character asset pipeline and physical device profiling.
+
+## Checkpoint 09: Zero-cost photographic art
+Build-time CC0 texture imports from Poly Haven: factory_brick, asphalt_02, concrete_floor_02, corrugated_iron. Each has 1K color, GL normal and roughness maps. Build bundles local JPEG files and a source/license/SHA-256 manifest; no runtime internet required. Browser checks require all twelve maps to load. Geometry remains procedural, and this is not a final visual quality guarantee. No paid assets.
