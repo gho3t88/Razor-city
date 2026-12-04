@@ -1,7 +1,7 @@
 name: Build Razor City Android Debug APK
 on:
   push:
-    branches: [main, feature/city-operations-map, feature/character-contacts, development/post-testing-overhaul, qa/final-testing-fixes]
+    branches: [main, feature/city-operations-map, feature/character-contacts, development/post-testing-overhaul, qa/final-testing-fixes, qa/1.12-localization-release]
   workflow_dispatch:
 jobs:
   build:
