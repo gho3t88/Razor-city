@@ -2,6 +2,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {streetTarget,stepToward} from './navigation.js';
 import './style.css';
+import {createAtmosphere} from './atmosphere.js';
 
 const $=id=>document.getElementById(id);
 let renderer;
@@ -103,9 +104,12 @@ let start=null,activePointers=new Set();
 renderer.domElement.addEventListener('pointerdown',e=>{activePointers.add(e.pointerId);start=activePointers.size===1?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;});
 renderer.domElement.addEventListener('pointercancel',e=>{activePointers.delete(e.pointerId);start=null;});
 renderer.domElement.addEventListener('pointerup',e=>{activePointers.delete(e.pointerId);if(!start||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>9){start=null;return;}start=null;const box=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-box.left)/box.width*2-1,-(e.clientY-box.top)/box.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hits,false)[0];if(hit){choose(hit.object.userData.crew);return;}const v=new T.Vector3();if(ray.ray.intersectPlane(plane,v)&&Math.abs(v.x)<=17&&Math.abs(v.z)<=12){people[selected].target=streetTarget(v.x,v.z);marker.position.set(v.x,.025,v.z);marker.visible=true;$('status').textContent=crewNames[selected]+' is moving.';}});
-let night=false,high=true;
-$('night').onclick=()=>{night=!night;scene.background.setHex(night?0x111e32:0x7d9296);scene.fog.color.copy(scene.background);hemi.intensity=night?.65:1.8;sun.intensity=night?.45:3.2;sun.color.setHex(night?0x8aaedb:0xffd5a3);lit.emissiveIntensity=night?2.5:.2;for(const l of lamps)l.intensity=night?65:0;$('night').textContent=night?'Day':'Night';};
-$('quality').onclick=()=>{high=!high;renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.5:1));renderer.shadowMap.enabled=high;scene.traverse(o=>{if(o.isMesh&&o.material)o.material.needsUpdate=true;});$('quality').textContent=high?'High':'Low';resize();};
+const atmosphere=createAtmosphere(scene,road,waterMat);
+let night=false,high=true,wet=false;
+function sky(){scene.background.setHex(night?(wet?0x101b26:0x111e32):(wet?0x68787d:0x7d9296));scene.fog.color.copy(scene.background);scene.fog.density=wet?.016:.009;hemi.intensity=night?.65:wet?1.3:1.8;sun.intensity=night?.45:wet?1.4:3.2;}
+$('weather').onclick=()=>{wet=!wet;atmosphere.setWeather(wet);sky();$('weather').textContent=wet?'Clear':'Rain';$('weather').setAttribute('aria-pressed',String(wet));};
+$('night').onclick=()=>{night=!night;atmosphere.setNight(night);sky();sun.color.setHex(night?0x8aaedb:0xffd5a3);lit.emissiveIntensity=night?2.5:.2;for(const l of lamps)l.intensity=night?65:0;$('night').textContent=night?'Day':'Night';};
+$('quality').onclick=()=>{high=!high;atmosphere.setQuality(high);renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.5:1));renderer.shadowMap.enabled=high;scene.traverse(o=>{if(o.isMesh&&o.material)o.material.needsUpdate=true;});$('quality').textContent=high?'High':'Low';resize();};
 $('rotate').onclick=()=>{const d=camera.position.clone().sub(controls.target);d.applyAxisAngle(new T.Vector3(0,1,0),Math.PI/4);camera.position.copy(controls.target).add(d);controls.update();};
 function zoom(f){const d=camera.position.clone().sub(controls.target);d.setLength(T.MathUtils.clamp(d.length()*f,14,98));camera.position.copy(controls.target).add(d);controls.update();}
 $('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);
@@ -117,6 +121,6 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  for(const p of people){if(!p.crew){p.patrolTime-=dt;if(p.patrolTime<=0&&!p.target){p.target=streetTarget(rand()*30-15,rand()*20-10);p.patrolTime=7+rand()*8;}}
  if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;for(let i=0;i<2;i++){p.legs[i].rotation.x=Math.sin(p.phase+i*Math.PI)*.50;p.arms[i].rotation.x=-Math.sin(p.phase+i*Math.PI)*.32;}if(next.done){p.target=null;if(p.crew&&p.index===selected){marker.visible=false;$('status').textContent=p.name+' arrived.';}}}
  else{for(let i=0;i<2;i++){p.legs[i].rotation.x*=.78;p.arms[i].rotation.x*=.78;}}}
- controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
+ atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},weatherState:atmosphere.state,sceneReady:true};
