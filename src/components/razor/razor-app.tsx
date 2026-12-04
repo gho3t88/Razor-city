@@ -103,7 +103,7 @@ function AudioSettings() {
   return <section className="my-4 rounded-md border border-line bg-panel-2 p-3" aria-label="Audio settings">
     <h3 className="font-display text-lg text-paper">{t("Audio Settings")}</h3>
     {channels.map(([key,label])=><label key={key} className="mt-3 block text-sm text-paper">
-      <span className="flex justify-between"><span>{label}</span><span>{volumes[key]}%</span></span>
+      <span className="flex justify-between"><span>{t(label)}</span><span>{volumes[key]}%</span></span>
       <input aria-label={label} className="w-full accent-amber-500" type="range" min="0" max="100" value={volumes[key]} onChange={e=>{
         const updated={...volumes,[key]:Number(e.target.value)};setVolumes(updated);setAudioVolumes(updated);
       }}/>
@@ -441,7 +441,7 @@ function PlayScreen() {
         <div className="game-brand"><strong>RAZOR CITY</strong><span>WK {game.phase === "summary" || game.phase === "event" ? (game.report?.closedWeek ?? game.week) : game.week} · {game.difficulty.toUpperCase()}</span></div>
         <button type="button" className="contacts-trigger" aria-label="Contacts and active deals" onClick={() => setContactsOpen(true)}>Deals {game.encounters?.deals.filter(d => d.status === "active").length || ""}</button>
         <button type="button" className="game-icon game-sound" aria-label={muted ? "Unmute" : "Mute"} onClick={toggleMute}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
-        <button type="button" className="game-icon game-settings" aria-label="Game options" onClick={() => setSettingsOpen(true)}>•••</button>
+        <button type="button" className="game-icon game-settings" aria-label={t("Game options")} onClick={() => setSettingsOpen(true)}>•••</button>
       </header>
       <div className="game-stats" aria-label="Empire stats">
         <span><Coins size={14} /><strong>{money(game.cash)}</strong></span>
@@ -516,8 +516,8 @@ function PlayScreen() {
         <div className="fixed inset-0 z-[115] flex items-center justify-center bg-ink/85 p-4">
           <section role="dialog" aria-modal="true" aria-label="Advice from Switch" className="w-full max-w-md rounded-xl border border-gold bg-panel p-5">
             <div className="flex items-center gap-3"><SwitchPortrait size={56} /><p className="text-lg font-display text-gold">{t("SWITCH · STREET INTEL")}</p></div>
-            <h2 className="mt-2 text-xl font-semibold text-paper">{switchTip.title}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-paper">{switchTip.message}</p>
+            <h2 className="mt-2 text-xl font-semibold text-paper">{t(switchTip.title)}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-paper">{t(switchTip.message)}</p>
             <div className="mt-5 flex flex-wrap justify-between gap-2">
               <button type="button" className={btnGhost} onClick={() => { toggleSwitch(); setSwitchOpen(false); }}>{t("Mute advice")}</button>
               <button type="button" className={btnGold} onClick={() => setSwitchOpen(false)}>{t("Got it, Switch")}</button>
@@ -848,7 +848,7 @@ function Action({
   const cls = kind === "gold" ? btnGold : kind === "danger" ? btnDanger : btnGhost;
   return (
     <button type="button" disabled={disabled} onClick={onClick} className={`${cls} w-full text-left`}>
-      <span className="block">{label}</span>
+      <span className="block">{t(label)}</span>
       <span className="mt-0.5 block text-xs font-normal opacity-80">{detail}</span>
     </button>
   );
@@ -871,7 +871,7 @@ function Stepper({
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-sm text-mute">{label}</span>
+      <span className="text-sm text-mute">{t(label)}</span>
       <span className="flex items-center gap-1">
         <button type="button" aria-label={`Less ${label}`} disabled={disableMinus} onClick={onMinus} className="inline-flex size-11 items-center justify-center rounded-md border border-line disabled:opacity-40">
           <Minus className="size-4" />
@@ -947,7 +947,7 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
     if (window.confirm(`Buy ${quantity} ${PRODUCTS[id].name} for ${money(quantity * price)}?`)) commit(buy(current, id, quantity));
   };
   return (
-    <Sheet title="WHOLESALE" onClose={() => { if (!adLock.current) setModal("none"); }}>
+    <Sheet title={t("WHOLESALE")} onClose={() => { if (!adLock.current) setModal("none"); }}>
       <button type="button" className="combat-opening" disabled={adBusy} onClick={onGear}>Black Market & Training · Level {levelOf(game)}</button>
       <p className="mb-3 text-sm text-mute">{t("Available cash:")} <strong className="text-gold">{money(game.cash)}</strong>. Buying is free of moves. Prices drift every week. Stash storage has no unit cap; purchases are limited by cash.</p>
       <button type="button" disabled={adBusy} className={`${btnGold} mb-3 w-full`} onClick={claimSponsorBonus}>
@@ -998,7 +998,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
   const blocks = game.districts.filter((d) => d.owner === "player").length;
   const worth = netWorth(game);
   if (confirmBurn) return (
-    <Sheet title="DELETE SAVED GAME?" onClose={() => setConfirmBurn(false)}>
+    <Sheet title={t("DELETE SAVED GAME?")} onClose={() => setConfirmBurn(false)}>
       <p role="alert" className="text-paper">This removes the active save for {game.boss} · {game.crew}, week {game.week}, including {money(game.cash)}, inventory and all progress from the active slot. A local recovery snapshot is retained.</p>
       <p className="mt-2 text-sm text-mute">To leave without deleting, cancel and use Save &amp; main menu instead.</p>
       {toast && <p role="status" className="mt-2 text-blood">{toast}</p>}
@@ -1009,7 +1009,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
     </Sheet>
   );
   return (
-    <Sheet title="LEDGER" onClose={() => setModal("none")}>
+    <Sheet title={t("LEDGER")} onClose={() => setModal("none")}>
       <button type="button" className="combat-opening" onClick={onEmpire}>Businesses, Crew & Rival Threats</button>
       <div className="mb-4 grid grid-cols-3 gap-2 text-sm">
         <div className="rounded-md bg-ink p-2">
@@ -1062,7 +1062,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
         Earned {money(game.stats.earned)} · spent {money(game.stats.spent)} · sold {game.stats.productSold} · raids {game.stats.raids}
       </p>
       <button type="button" className={`${btnDanger} mt-4 w-full`} onClick={() => setConfirmBurn(true)}>
-        Burn this save
+        {t("Burn this save")}
       </button>
     </Sheet>
   );
