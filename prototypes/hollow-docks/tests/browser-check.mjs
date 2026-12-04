@@ -11,6 +11,10 @@ try{
  await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
  await page.waitForFunction(()=>window.__hollowDocks.artState().loaded+window.__hollowDocks.artState().failed===12,{},{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.artState()),{loaded:12,failed:0,total:12});
+ await page.waitForFunction(()=>{const s=window.__hollowDocks.modelState();return s.failed>0||s.instances===15;},{},{timeout:60000});
+ const models=await page.evaluate(()=>window.__hollowDocks.modelState());
+ assert.equal(models.loaded,6);assert.equal(models.failed,0);assert.equal(models.instances,15);assert.ok(models.triangles>0);
+ await page.screenshot({path:'authored-models-preview.png'});
  assert.equal(await page.evaluate(()=>window.__hollowDocks.guideState().open),true);
  await page.getByRole('button',{name:'Meet your crew',exact:true}).click();
  await page.getByRole('button',{name:'Learn the business',exact:true}).click();
