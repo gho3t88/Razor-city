@@ -18,8 +18,8 @@ export function createAtmosphere(scene, road, water) {
   const posts=[],rails=[],seams=[],vents=[],stains=[],windows=[];
   // Waterfront railing, curb expansion joints, drain covers and roof ducts.
   for(let x=-38;x<=38;x+=2.5){posts.push([x,.8,-22.65,.09,1.1,.09]);if(x<36)rails.push([x+1.25,1.3,-22.65,2.5,.065,.065]);}
-  for(let x=-35;x<=35;x+=2.1)for(const z of [-15,15])seams.push([x,.206,z,.025,.008,2.8]);
-  for(let x=-31;x<=31;x+=6.2)for(const z of [-13.2,13.2]){stains.push([x,.018,z,.52,.012,.42]);for(let j=-2;j<=2;j++)rails.push([x+j*.085,.026,z,.027,.012,.36]);}
+  for(let x=-35;x<=35;x+=2.1)for(const z of [-15,16])seams.push([x,.206,z,.025,.008,2.8]);
+  for(let x=-31;x<=31;x+=6.2)for(const z of [-13.2,14.3]){stains.push([x,.018,z,.52,.012,.42]);for(let j=-2;j<=2;j++)rails.push([x+j*.085,.026,z,.027,.012,.36]);}
   for(const [x,z,h] of [[-25,-4,6.5],[25,-4,7.3],[-10,-18,5.4],[12,-18,4.9],[-24,18,5.7],[24,18,5.5]]){
     for(let i=0;i<3;i++){vents.push([x-2+i*2,h+.38,z+1,.8,.36,.8]);rails.push([x-2+i*2,h+.57,z+1,.9,.07,.9]);}
     for(let i=0;i<4;i++)windows.push([x-3+i*2,h*.68,z+(Math.abs(z)===4?7.68:2.68),.35,.65,.045]);
