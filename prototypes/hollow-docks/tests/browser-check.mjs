@@ -62,6 +62,24 @@ try{
    await page.getByRole('button',{name,exact:true}).click();
    assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().station),id);
  }
+ await page.getByRole('button',{name:'Storage',exact:true}).click();
+ const campaignBefore=await page.evaluate(()=>window.__hollowDocks.campaignState());
+ assert.ok(campaignBefore);
+ await page.getByRole('button',{name:'Buy 1 Yellow Dust',exact:true}).click();
+ const bought=await page.evaluate(()=>window.__hollowDocks.campaignState());
+ assert.equal(bought.stash.dust,campaignBefore.stash.dust+1);assert.ok(bought.cash<campaignBefore.cash);
+ await page.getByRole('button',{name:'Sell 1 Yellow Dust',exact:true}).click();
+ const sold=await page.evaluate(()=>window.__hollowDocks.campaignState());
+ assert.equal(sold.stash.dust,campaignBefore.stash.dust);assert.ok(sold.cash>bought.cash);
+ await page.getByRole('button',{name:'Crew lounge',exact:true}).click();
+ await page.getByRole('button',{name:'Recruit soldier · $700',exact:true}).click();
+ const hired=await page.evaluate(()=>window.__hollowDocks.campaignState());
+ assert.equal(hired.crewCounts.muscle,sold.crewCounts.muscle+1);assert.equal(hired.cash,sold.cash-700);assert.equal(hired.ap,sold.ap-1);
+ await page.getByRole('button',{name:'Planning table',exact:true}).click();
+ await page.getByRole('button',{name:/^Upgrade cameras/}).click();
+ const upgraded=await page.evaluate(()=>window.__hollowDocks.campaignState());
+ assert.equal(upgraded.hollow.cameras,1);assert.equal(upgraded.cash,hired.cash-1500);assert.equal(upgraded.ap,hired.ap-1);
+ await page.screenshot({path:'campaign-preview.png'});
  await page.screenshot({path:'headquarters-preview.png'});
  await page.getByRole('button',{name:'Exit HQ',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),false);
@@ -71,6 +89,10 @@ try{
  await page.getByRole('button',{name:'Reset view'}).click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.screenshot({path:'mobile-preview.png'});
+ const saved=await page.evaluate(()=>window.__hollowDocks.campaignState());
+ await page.reload();await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
+ assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.campaignState()),saved);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('razor-city-save-v1')),null);
  assert.deepEqual(errors,[]);
  console.log('PASS WebGL initialization, crew movement, night mode, graphics setting, camera controls, crew inspection and mobile viewport');
 }finally{await browser?.close();server.kill();}
