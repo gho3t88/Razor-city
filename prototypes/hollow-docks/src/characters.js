@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const profiles=[
  {name:'Switch',height:1.73,width:.94,skin:0x9e7055,coat:0x24252b,shirt:0x702d39,pants:0x303039,hair:0x201c1b,style:'braids'},
@@ -11,14 +12,14 @@ const mats=new Map(),geo=new Map();
 function material(color,roughness=.88,metalness=0){const key=[color,roughness,metalness].join(':');if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color,roughness,metalness}));return mats.get(key);}
 function geometry(key,make){if(!geo.has(key))geo.set(key,make());return geo.get(key);}
 const sphere=geometry('sphere',()=>new T.SphereGeometry(1,20,14));
-const box=geometry('box',()=>new T.BoxGeometry(1,1,1));
+const box=geometry('box',()=>new RoundedBoxGeometry(1,1,1,2,.10));
 function part(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function oval(p,m,x,y,z,a,b,c){return part(p,sphere,m,x,y,z,a,b,c);}
 function block(p,m,x,y,z,a,b,c){return part(p,box,m,x,y,z,a,b,c);}
 function joint(p,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g;}
-function taper(p,m,x,y,z,top,bottom,length,depth=1){const g=geometry('cyl'+[top,bottom,length].join(':'),()=>new T.CylinderGeometry(top,bottom,length,12));return part(p,g,m,x,y,z,1,1,depth);}
+function taper(p,m,x,y,z,top,bottom,length,depth=1){const g=geometry('cyl'+[top,bottom,length].join(':'),()=>new T.LatheGeometry([[0,-.5],[bottom*.90,-.5],[bottom,-.45],[bottom*.94,-.29],[(bottom+top)*.52,-.08],[top*.96,.19],[top,.40],[top*.87,.50],[0,.50]].map(([r,y])=>new T.Vector2(r,y*length)),18));return part(p,g,m,x,y,z,1,1,depth);}
 // Loft a rounded torso from rings; no visible sphere/cylinder joins on the jacket.
-function torsoGeometry(){return geometry('torso',()=>{const rings=[[0,.115,.083],[.08,.145,.088],[.23,.155,.095],[.38,.195,.102],[.48,.185,.087],[.53,.095,.06]];const vertices=[],indices=[],n=16;for(const [y,w,d] of rings)for(let i=0;i<n;i++){const a=i*2*Math.PI/n;vertices.push(Math.cos(a)*w,y,Math.sin(a)*d);}for(let r=0;r<rings.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n,c=b+n,d=a+n;indices.push(a,d,b,b,d,c);}for(let i=1;i<n-1;i++){indices.push(0,i,i+1);const a=(rings.length-1)*n;indices.push(a,a+i+1,a+i);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;});}
+function torsoGeometry(){return geometry('torso',()=>{const rings=[[0,.115,.083],[.08,.145,.088],[.23,.155,.095],[.38,.195,.102],[.48,.185,.087],[.53,.095,.06]];const vertices=[],indices=[],n=24;for(const [y,w,d] of rings)for(let i=0;i<n;i++){const a=i*2*Math.PI/n;vertices.push(Math.cos(a)*w,y,Math.sin(a)*d);}for(let r=0;r<rings.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n,c=b+n,d=a+n;indices.push(a,d,b,b,d,c);}for(let i=1;i<n-1;i++){indices.push(0,i,i+1);const a=(rings.length-1)*n;indices.push(a,a+i+1,a+i);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;});}
 export function createCharacter(root,index,crew=true){
  const profile=profiles[crew?index:3];const body=joint(root,0,0,0);body.scale.set(profile.width*profile.height/1.8,profile.height/1.8,profile.width*profile.height/1.8);
  const skin=material(profile.skin,.68),coat=material(profile.coat),shirt=material(profile.shirt),pants=material(profile.pants),hair=material(profile.hair),boot=material(0x222427,.73),sole=material(0x17191a),zip=material(0x9d9c93,.42,.65),eye=material(0x2c2421),white=material(0xc7bdb0),lip=material(0x86554c);
@@ -34,7 +35,7 @@ export function createCharacter(root,index,crew=true){
  block(upper,boot,0,.03,.097,.26,.041,.015);block(upper,zip,0,.03,.111,.055,.034,.015);
  taper(upper,skin,0,.56,0,.058,.067,.12,.95);
  const head=joint(upper,0,.67,0);
- oval(head,skin,0,0,0,.104,.134,.094);oval(head,skin,0,-.069,.017,.080,.065,.079);
+ oval(head,skin,0,0,0,.099,.132,.092);oval(head,skin,0,-.055,.013,.083,.071,.077);for(const side of [-1,1])oval(head,skin,side*.049,-.022,.054,.047,.049,.038);
  for(const side of [-1,1]){
   oval(head,skin,side*.103,-.012,-.004,.021,.039,.022);
   if(crew){oval(head,white,side*.042,.015,.084,.026,.010,.010);oval(head,eye,side*.042,.015,.093,.010,.010,.004);const brow=block(head,hair,side*.042,.037,.087,.047,.008,.008);brow.rotation.z=side*.09;}
@@ -66,7 +67,7 @@ export function createCharacter(root,index,crew=true){
   oval(shoulder,coat,0,-.04,0,.083,.103,.077);taper(shoulder,coat,0,-.145,0,.076,.055,.28);
   const elbow=joint(shoulder,0,-.28,0);elbows.push(elbow);oval(elbow,coat,0,0,0,.056,.059,.057);
   taper(elbow,coat,0,-.105,0,.056,.043,.22);taper(elbow,shirt,0,-.205,0,.045,.044,.046);
-  oval(elbow,skin,0,-.257,.007,.045,.068,.027);oval(elbow,skin,-side*.035,-.25,.026,.020,.036,.019);
+  oval(elbow,skin,0,-.257,.007,.041,.061,.025);oval(elbow,skin,-side*.035,-.25,.026,.020,.036,.019);
  }
  // Civilians use the same articulated rig with less facial detail.
  return {body,upper,head,legs,knees,ankles,arms,elbows,profile};
