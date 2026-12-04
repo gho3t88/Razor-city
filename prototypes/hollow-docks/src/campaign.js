@@ -36,7 +36,7 @@ export function createCampaignView({canAct}){
  function render(){
   const g=campaign.state();body.replaceChildren();notice.textContent=campaign.error();
   if(!g){header.textContent='Campaign unavailable';return;}
-  header.textContent='Week '+g.week+' · '+money(g.cash)+' · '+g.ap+'/'+g.maxAp+' moves · '+playerBlocks(g).length+' blocks';
+  header.textContent='Week '+g.week+' · '+money(g.cash)+' · '+g.ap+'/'+g.maxAp+' moves · '+playerBlocks(g).length+(playerBlocks(g).length===1?' block':' blocks');
   if(!station)return;
   const h=g.districts.find(d=>d.id==='hollow');
   const play=g.phase==='play';
