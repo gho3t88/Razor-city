@@ -113,10 +113,10 @@ $('reset').onclick=()=>{camera.position.set(48,44,54);controls.target.set(0,0,-4
 function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 let last=performance.now(),frames=0,elapsed=0;
-renderer.setAnimationLoop(now=>{const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const dt=Math.min(.05,wallDt);last=now;
  for(const p of people){if(!p.crew){p.patrolTime-=dt;if(p.patrolTime<=0&&!p.target){p.target=streetTarget(rand()*30-15,rand()*20-10);p.patrolTime=7+rand()*8;}}
  if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;for(let i=0;i<2;i++){p.legs[i].rotation.x=Math.sin(p.phase+i*Math.PI)*.50;p.arms[i].rotation.x=-Math.sin(p.phase+i*Math.PI)*.32;}if(next.done){p.target=null;if(p.crew&&p.index===selected){marker.visible=false;$('status').textContent=p.name+' arrived.';}}}
  else{for(let i=0;i<2;i++){p.legs[i].rotation.x*=.78;p.arms[i].rotation.x*=.78;}}}
- controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=dt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
+ controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),move:(i,x,z)=>{people[i].target=streetTarget(x,z);},sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},sceneReady:true};
