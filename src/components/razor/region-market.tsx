@@ -41,8 +41,8 @@ export function RegionMarket({ game, close, initialProduct = null }: { game: Gam
   }}>
     <header inert={!!confirmation} className="region-market-title"><div><p>{t("LOCAL ECONOMY · WEEK")} {game.week}</p><h2>{selected.name}</h2></div><button type="button" aria-label={t("Close regional market")} onClick={close}>✕</button></header>
     <div inert={!!confirmation} className="region-market-content">
-      {regionEvent(game,selected.id)&&<div className="market-news market-world-event"><strong>{regionEvent(game,selected.id)!.name.toUpperCase()}</strong><p>{regionEvent(game,selected.id)!.description}</p></div>}
-      <div className={`market-news ${local.event}`}><strong>{t(local.event === "surge" ? "PRICE SPIKE" : local.event === "slump" ? "PRICE DROP" : "MARKET WATCH")}</strong><p>{local.headline}</p></div>
+      {regionEvent(game,selected.id)&&<div className="market-news market-world-event"><strong>{t(regionEvent(game,selected.id)!.name).toUpperCase()}</strong><p>{t(regionEvent(game,selected.id)!.description)}</p></div>}
+      <div className={`market-news ${local.event}`}><strong>{t(local.event === "surge" ? "PRICE SPIKE" : local.event === "slump" ? "PRICE DROP" : "MARKET WATCH")}</strong><p>{t(local.headline)}</p></div>
       <div className="market-location"><span>{present ? `● ${t("Your crew is here")}` : `○ ${t("Travel here to buy or sell")}`}</span><button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)}>{t(compare ? "Hide comparison" : "Compare regions")}</button></div>
       {!present && <button type="button" className="market-travel" disabled={busy} onClick={() => { travel([selected.id]); close(); }}>{t("Travel to")} {selected.name}</button>}
       <p className="market-help">Quotes change each week and on arrival. Sales add police heat and reduce prices and buyer demand; buying raises prices. No move cost. Local stock and buyers replenish next week.</p>
