@@ -47,7 +47,7 @@ export function RegionMarket({ game, close, initialProduct = null }: { game: Gam
       {!present && <button type="button" className="market-travel" disabled={busy} onClick={() => { travel([selected.id]); close(); }}>{t("Travel to")} {selected.name}</button>}
       <p className="market-help">{t("Quotes change each week and on arrival. Sales add police heat and reduce prices and buyer demand; buying raises prices. No move cost. Local stock and buyers replenish next week.")}</p>
       <p className="market-help" role="status">{t("Available cash:")} <strong>{money(game.cash)}</strong> · {t("Review quantity and total cost before buying.")}</p>
-      <div className="inventory-market-summary"><strong>{t("YOUR INVENTORY")}</strong><div>{PRODUCT_IDS.map(product => <button key={product} type="button" onClick={() => productRefs.current[product]?.scrollIntoView({ block: "start", behavior: "smooth" })}><span>{PRODUCTS[product].name}</span><b>{game.stash[product] ?? 0} {t("units")}</b><small>{money((game.stash[product] ?? 0) * local.products[product].sell)} est.</small></button>)}</div></div>
+      <div className="inventory-market-summary"><strong>{t("YOUR INVENTORY")}</strong><div>{PRODUCT_IDS.map(product => <button key={product} type="button" onClick={() => productRefs.current[product]?.scrollIntoView({ block: "start", behavior: "smooth" })}><span>{PRODUCTS[product].name}</span><b>{game.stash[product] ?? 0} {t("units")}</b><small>{money((game.stash[product] ?? 0) * local.products[product].sell)} {t("est.")}</small></button>)}</div></div>
       <div className="market-products">{PRODUCT_IDS.map(product => {
         const q = local.products[product];
         const draft = quantities[product];
@@ -57,7 +57,7 @@ export function RegionMarket({ game, close, initialProduct = null }: { game: Gam
         const canSell = Math.min(game.stash[product], q.buyers);
         const canBuy = Math.max(0, Math.min(q.supply, Math.floor(game.cash / q.buy)));
         return <article key={product} ref={node => { productRefs.current[product] = node; }} className="market-product">
-          <div className="market-product-heading"><h3>{PRODUCTS[product].name}</h3><span className={trend !== null && trend > 0 ? "market-up" : trend !== null && trend < 0 ? "market-down" : ""}>{t("Sell price change vs previous quote:")} {trend === null ? t("No previous quote") : trend > 0 ? `▲ +${trend}%` : trend < 0 ? `▼ ${trend}%` : "0% (no change)"}</span></div>
+          <div className="market-product-heading"><h3>{PRODUCTS[product].name}</h3><span className={trend !== null && trend > 0 ? "market-up" : trend !== null && trend < 0 ? "market-down" : ""}>{t("Sell price change vs previous quote:")} {trend === null ? t("No previous quote") : trend > 0 ? `▲ +${trend}%` : trend < 0 ? `▼ ${trend}%` : t("0% (no change)")}</span></div>
           <div className="market-price-grid"><div><span>{t("SELL / UNIT")}</span><strong>{money(q.sell)}</strong></div><div><span>{t("BUY / UNIT")}</span><strong>{money(q.buy)}</strong></div><div><span>{t("DEMAND VS SUPPLY")}</span><strong>{demandVsSupply === null ? t("No stock") : `${demandVsSupply}%`}</strong></div></div>
           <p className="market-help">{t("Demand vs supply = buyers wanting units ÷ local stock. Over 100% means buyers outnumber local supply.")}</p>
           <div className="market-stock"><span>{t("Buyers want")} {q.buyers}</span><span>{t("Local stock")} {q.supply}</span><span>{t("You hold")} {game.stash[product]}</span><span>{t("Affordable:")} {canBuy} {t("units")} ({money(canBuy * q.buy)})</span></div>
@@ -73,7 +73,7 @@ export function RegionMarket({ game, close, initialProduct = null }: { game: Gam
           {present && quantity > q.buyers && <p className="market-help">{t("Local buyers cannot take that many this week.")}</p>}
           {compare && <div className="market-comparison"><p>{t("BEST SELL PRICES")} · {PRODUCTS[product].name}</p>{[...game.districts].sort((a, b) => regionMarket(game, b.id).products[product].sell - regionMarket(game, a.id).products[product].sell).slice(0, 4).map(d => {
             const quote = regionMarket(game, d.id).products[product];
-            return <button key={d.id} type="button" onClick={() => select(d.id)}><span>{d.name}</span><strong>{money(quote.sell)}</strong><small>{quote.buyers} buyers</small></button>;
+            return <button key={d.id} type="button" onClick={() => select(d.id)}><span>{d.name}</span><strong>{money(quote.sell)}</strong><small>{quote.buyers} {t("buyers")}</small></button>;
           })}<small>{t("Live quotes may move by the time you arrive.")}</small></div>}
         </article>;
       })}</div>
