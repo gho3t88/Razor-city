@@ -1,3 +1,4 @@
+import { t } from "@/lib/localization";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CHARACTERS, character, type CharacterId, type Deal } from "@/game/encounters";
 import { PRODUCTS } from "@/game/content";
@@ -38,7 +39,7 @@ function DealCard({ game, deal: d }: { game: GameState; deal: Deal }) {
     <p className="deal-deadline">{active || d.status === "offered" ? `Due by end of week ${d.dueWeek} · ${d.dueWeek - game.week + 1} week${d.dueWeek === game.week ? "" : "s"} left` : d.status === "completed" ? "Paid in full, including bonus" : d.status === "expired" ? "Deadline missed · reserved stock returned" : "Offer declined · no penalty"}</p>
     {(active || d.status === "completed") && <><progress value={d.delivered} max={d.quantity} aria-label={`${d.delivered} of ${d.quantity} units reserved`} /><p className="contact-muted">{d.delivered}/{d.quantity} reserved · {game.stash[d.product]} in stash</p></>}
     {active && <><button type="button" className="contact-primary" disabled={busy || available <= 0} onClick={() => deliver(d.id)}>{available > 0 ? `${d.delivered + available === d.quantity ? "Complete order" : "Reserve stock"} · ${available} units` : "Buy or produce stock to deliver"}</button><p className="contact-fine">Reserved stock is protected from street sales. Payment arrives when the full order is filled. No move cost.</p></>}
-    {d.status === "offered" && <div className="contact-buttons"><button type="button" className="contact-primary" disabled={busy} onClick={() => decide(d.id, true)}>Accept deal</button><button type="button" disabled={busy} onClick={() => decide(d.id, false)}>Decline</button></div>}
+    {d.status === "offered" && <div className="contact-buttons"><button type="button" className="contact-primary" disabled={busy} onClick={() => decide(d.id, true)}>{t("Accept deal")}</button><button type="button" disabled={busy} onClick={() => decide(d.id, false)}>{t("Decline")}</button></div>}
   </article>;
 }
 export function ContactsPanel({ game, close }: { game: GameState; close: () => void }) {
