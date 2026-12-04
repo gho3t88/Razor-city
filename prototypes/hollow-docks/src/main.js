@@ -4,6 +4,7 @@ import {streetTarget,stepToward} from './navigation.js';
 import './style.css';
 import {createAtmosphere} from './atmosphere.js';
 import {createCharacter,poseCharacter} from './characters.js';
+import {createCombatView} from './combat-view.js';
 
 const $=id=>document.getElementById(id);
 let renderer;
@@ -87,7 +88,7 @@ function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math
 vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37);vehicle(-10,-14.2,0x4e5d65);
 const people=[];const hits=[];let selected=0;
 const crewNames=['Switch','Jax','Mina'];
-let inspecting=false;
+let inspecting=false,combat=null;
 const focusTarget=new T.Vector3();
 function person(name,x,z,index,crew=true){const root=group(x,0,z);const rig=createCharacter(root,index,crew);
  const ring=mesh(root,new T.RingGeometry(.40,.46,32),new T.MeshBasicMaterial({color:0xf0b96c,side:T.DoubleSide,transparent:true,opacity:.9}),0,.018,0);ring.rotation.x=-Math.PI/2;ring.visible=false;ring.castShadow=false;
@@ -96,14 +97,14 @@ function person(name,x,z,index,crew=true){const root=group(x,0,z);const rig=crea
 }
 person('Switch',-2,3,0);person('Jax',0,4,1);person('Mina',2,3,2);
 for(let i=0;i<7;i++)person('Pedestrian '+i,-15+rand()*30,-10+rand()*20,i+3,false);
-function choose(i){selected=i;if(inspecting)focusCrew();for(const p of people)p.ring.visible=p.crew&&p.index===i;for(const b of $('crew').children)b.setAttribute('aria-pressed',String(Number(b.dataset.index)===i));$('selection').textContent=crewNames[i];$('status').textContent='Tap an open street to move '+crewNames[i]+'.';}
+function choose(i){if(combat?.active()&&combat.snapshot().units[i].hp<=0)return;selected=i;if(inspecting)focusCrew();for(const p of people)p.ring.visible=p.crew&&p.index===i;for(const b of $('crew').children)b.setAttribute('aria-pressed',String(Number(b.dataset.index)===i));$('selection').textContent=crewNames[i];$('status').textContent='Tap an open street to move '+crewNames[i]+'.';combat?.render();}
 crewNames.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.dataset.index=i;b.onclick=()=>choose(i);$('crew').append(b);});choose(0);
 const marker=mesh(scene,new T.RingGeometry(.48,.56,32),new T.MeshBasicMaterial({color:0x90e2b6,side:T.DoubleSide,transparent:true,opacity:.9}),0,.025,0);marker.rotation.x=-Math.PI/2;marker.visible=false;marker.castShadow=false;
 const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0);
 let start=null,activePointers=new Set();
 renderer.domElement.addEventListener('pointerdown',e=>{activePointers.add(e.pointerId);start=activePointers.size===1?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;});
 renderer.domElement.addEventListener('pointercancel',e=>{activePointers.delete(e.pointerId);start=null;});
-renderer.domElement.addEventListener('pointerup',e=>{activePointers.delete(e.pointerId);if(!start||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>9){start=null;return;}start=null;const box=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-box.left)/box.width*2-1,-(e.clientY-box.top)/box.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hits,false)[0];if(hit){choose(hit.object.userData.crew);return;}const v=new T.Vector3();if(!inspecting&&ray.ray.intersectPlane(plane,v)&&Math.abs(v.x)<=17&&Math.abs(v.z)<=12){people[selected].target=streetTarget(v.x,v.z);marker.position.set(v.x,.025,v.z);marker.visible=true;$('status').textContent=crewNames[selected]+' is moving.';}});
+renderer.domElement.addEventListener('pointerup',e=>{activePointers.delete(e.pointerId);if(!start||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>9){start=null;return;}start=null;const box=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-box.left)/box.width*2-1,-(e.clientY-box.top)/box.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(hits,false)[0];if(hit){choose(hit.object.userData.crew);return;}const v=new T.Vector3();if(!inspecting&&ray.ray.intersectPlane(plane,v)&&Math.abs(v.x)<=17&&Math.abs(v.z)<=12){if(combat?.active()){combat.move(v.x,v.z);return;}people[selected].target=streetTarget(v.x,v.z);marker.position.set(v.x,.025,v.z);marker.visible=true;$('status').textContent=crewNames[selected]+' is moving.';}});
 const atmosphere=createAtmosphere(scene,road,waterMat);
 let night=false,high=true,wet=false;
 function sky(){scene.background.setHex(night?(wet?0x101b26:0x111e32):(wet?0x68787d:0x7d9296));scene.fog.color.copy(scene.background);scene.fog.density=wet?.016:.009;hemi.intensity=night?.65:wet?1.3:1.8;sun.intensity=night?.45:wet?1.4:3.2;}
@@ -124,16 +125,17 @@ function setInspect(value){
  $('inspect').textContent=value?'District view':'Inspect crew';$('inspect').setAttribute('aria-pressed',String(value));
  if(value){focusCrew();}else{camera.position.set(48,44,54);controls.target.set(0,0,-4);controls.update();}
 }
-$('inspect').onclick=()=>setInspect(!inspecting);
+$('inspect').onclick=()=>{if(!combat?.active())setInspect(!inspecting);};
 $('reset').onclick=()=>setInspect(false);
+combat=createCombatView({scene,people,select:choose,selected:()=>selected,status:message=>{$('status').textContent=message;},resetCamera:()=>{setInspect(false);marker.visible=false;}});
 function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 let last=performance.now(),frames=0,elapsed=0;
 renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const dt=Math.min(.05,wallDt);last=now;
- for(const p of people){if(!p.crew){p.patrolTime-=dt;if(p.patrolTime<=0&&!p.target){p.target=streetTarget(rand()*30-15,rand()*20-10);p.patrolTime=7+rand()*8;}}
+ for(const p of people){if(combat.active()){poseCharacter(p.rig,p.phase,false,dt,now/1000);continue;}if(!p.crew){p.patrolTime-=dt;if(p.patrolTime<=0&&!p.target){p.target=streetTarget(rand()*30-15,rand()*20-10);p.patrolTime=7+rand()*8;}}
  if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;poseCharacter(p.rig,p.phase,true,dt,now/1000);if(next.done){p.target=null;if(p.crew&&p.index===selected){marker.visible=false;$('status').textContent=p.name+' arrived.';}}}
  else{poseCharacter(p.rig,p.phase,false,dt,now/1000);}}
  if(inspecting){const next=people[selected].root.position.clone().add(new T.Vector3(0,1,0));const delta=next.clone().sub(focusTarget);camera.position.add(delta);controls.target.add(delta);focusTarget.copy(next);}
- atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
+ combat.update(dt);atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
