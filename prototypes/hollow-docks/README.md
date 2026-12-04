@@ -31,3 +31,6 @@ Switch, Jax and Mina now have distinct procedural body proportions, clothing, fa
 
 ## Checkpoint 04: Tactical encounter
 Standalone three-versus-three combat demo: turn-based action points, range, health, ammunition, reloads, cover modifiers, enemy attacks, tracer effects and results summary. Exit restores exploration positions. Rival models reuse civilian assets. Movement during combat currently snaps to the destination; enemy AI attacks/reloads rather than pathfinding; cover is a proximity modifier, not line-of-sight simulation. No campaign integration or persistent casualties. Full combat animation and pathfinding remain future work.
+
+## Checkpoint 05: Headquarters interior
+Enter and exit a separate furnished cutaway warehouse interior, with planning table, storage shelves, office and lounge. Crew can visit each station and return to their previous street positions. Interior actions are visual only and do not modify campaign records, stock or funds. Weather, inspection and combat are disabled inside; no free indoor pathfinding yet. Browser checks cover every station and restoration of outdoor state.
