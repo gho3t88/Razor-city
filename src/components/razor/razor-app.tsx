@@ -235,7 +235,7 @@ function StartScreen() {
               {saveMeta.phase === "won" ? " · crowned" : saveMeta.phase === "lost" ? " · finished" : ""}
             </button>
           ) : null}
-          {(billingBusy || recoveryToast) && <p role="status" className="mt-3 text-sm text-gold">{recoveryToast || "Recovering paid training…"}</p>}
+          {(billingBusy || recoveryToast) && <p role="status" className="mt-3 text-sm text-gold">{t(recoveryToast || "Recovering paid training…")}</p>}
           <div className="mt-3 text-center"><TipSupport /></div>
         </form>
       </div>
@@ -614,7 +614,7 @@ function Inspector({
         </div>
         {gang ? <Portrait src={gang.portrait} alt="" /> : district.owner === "player" ? <Portrait src="/art/reyes.jpg" alt="" /> : null}
       </div>
-      <p className="mt-2 text-sm text-mute">{district.blurb}</p>
+      <p className="mt-2 text-sm text-mute">{t(district.blurb)}</p>
       <button type="button" className="combat-opening mt-3" onClick={onEmpire}>{t("Businesses & Crew")}</button>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
         <div>
@@ -827,7 +827,7 @@ function Inspector({
         <Action label={t("Lay low")} detail="Drop heat. Lose a scrap of respect." disabled={!!noMove || game.heat < 8} kind="ghost" onClick={() => commit(layLow(game))} />
         <Action label={`Bribe · ${money(bribeCost(game))}`} detail="A sergeant looks away." disabled={!!noMove} kind="ghost" onClick={() => commit(bribe(game))} />
       </div>
-      {noMove ? <p className="mt-2 text-sm text-mute">{noMove}</p> : null}
+      {noMove ? <p className="mt-2 text-sm text-mute">{t(noMove)}</p> : null}
     </div>
   );
 }
@@ -966,7 +966,7 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
                 <p className="font-display text-xl">{p.name}</p>
                 <p className="text-gold">{money(price)}</p>
               </div>
-              <p className="text-sm text-mute">{p.blurb}</p>
+              <p className="text-sm text-mute">{t(p.blurb)}</p>
               <p className="text-xs text-mute">5 units: {money(price * 5)} · 10 units: {money(price * 10)}</p>
               <p className="mt-1 text-sm text-paper">
                 Street {money(game.prices[id].street)} · you hold {game.stash[id]} · affordable {afford}
