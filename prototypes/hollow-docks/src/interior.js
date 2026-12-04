@@ -1,5 +1,5 @@
 import * as T from 'three';
-export function createInterior({scene,camera,controls,people,status,selected,resetCamera,canEnter}){
+export function createInterior({scene,camera,controls,people,status,selected,resetCamera,canEnter,onStation=()=>{},onExit=()=>{}}){
  const $=id=>document.getElementById(id),root=new T.Group();root.position.set(0,0,125);root.visible=false;scene.add(root);
  const materials={floor:0x66615a,wall:0x827c6d,wood:0x604a36,steel:0x3d464b,cloth:0x494c3f,glass:0x47616c,screen:0x263f43,brass:0xa28d5e};
  const mats=Object.fromEntries(Object.entries(materials).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:.83})]));
@@ -25,7 +25,7 @@ export function createInterior({scene,camera,controls,people,status,selected,res
  const ambient=new T.HemisphereLight(0xd2dce2,0x6f6050,1.5);root.add(ambient);
  const spots=[{id:'planning',name:'Planning table',x:0,z:-.8,description:'Review the district and plan crew operations.'},{id:'storage',name:'Storage',x:-4.7,z:0,description:'Inspect the headquarters stockroom.'},{id:'office',name:'Office',x:4.3,z:-1.9,description:'Review headquarters business records.'},{id:'lounge',name:'Crew lounge',x:4.6,z:2.2,description:'A place for the crew to regroup.'}];
  const buttons=$('interior-spots');let active=false,station=null,snapshot=[],hiddenObjects=[],oldFog=null,oldBg=null;
- function visit(id){if(!active)return false;const s=spots.find(s=>s.id===id);if(!s)return false;station=id;const p=people[selected()];p.root.position.set(s.x,0,125+s.z);p.root.rotation.y=Math.PI;status(s.description);$('interior-info').textContent=s.name+' — '+s.description;for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.dataset.station===id));return true;}
+ function visit(id){if(!active)return false;const s=spots.find(s=>s.id===id);if(!s)return false;station=id;onStation(id);const p=people[selected()];p.root.position.set(s.x,0,125+s.z);p.root.rotation.y=Math.PI;status(s.description);$('interior-info').textContent=s.name+' — '+s.description;for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.dataset.station===id));return true;}
  for(const s of spots){const b=document.createElement('button');b.textContent=s.name;b.dataset.station=s.id;b.setAttribute('aria-pressed','false');b.onclick=()=>visit(s.id);buttons.append(b);}
  function enter(){
   if(!canEnter())return false;resetCamera();snapshot=people.map(p=>({position:p.root.position.clone(),rotation:p.root.rotation.y,visible:p.root.visible}));
@@ -39,7 +39,7 @@ export function createInterior({scene,camera,controls,people,status,selected,res
   return true;
  }
  function exit(){
-  if(!active)return;active=false;root.visible=false;station=null;
+  if(!active)return;onExit();active=false;root.visible=false;station=null;
   for(const [o,v] of hiddenObjects)o.visible=v;scene.fog=oldFog;scene.background=oldBg;
   people.forEach((p,i)=>{p.root.position.copy(snapshot[i].position);p.root.rotation.y=snapshot[i].rotation;p.root.visible=snapshot[i].visible;p.target=null;});
   $('interior').textContent='Enter HQ';$('interior-panel').hidden=true;for(const id of ['combat','inspect','night','weather'])$(id).disabled=false;
