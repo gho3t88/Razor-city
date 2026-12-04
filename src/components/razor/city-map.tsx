@@ -1,3 +1,4 @@
+import { t } from "@/lib/localization";
 import { regionEvent } from "@/game/world-events";
 import { combatOf, levelOf, weaponOf } from "@/game/combat";
 import { regionMarket } from "@/game/region-economy";
@@ -95,7 +96,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
       <div className="city-heading">
         <span className="city-eyebrow">CITY OPERATIONS</span>
         <button type="button" className={`${control} city-gear-button`} onClick={onGear} aria-label="Black market and training">Gear · L{levelOf(game)}</button>
-        <details ref={factions} className="city-key"><summary>Factions</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>Close factions</button></div></details>
+        <details ref={factions} className="city-key"><summary>{t("Factions")}</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>Close factions</button></div></details>
         <button type="button" className={control} aria-pressed={zoom} onClick={() => {
           setZoom(!zoom);
           if (!zoom) requestAnimationFrame(() => {
@@ -205,12 +206,12 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
         <div className="city-action-row">
           <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2 || (!stops.length && selected.id === map.locationId)} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>{!stops.length && selected.id === map.locationId ? "Already here" : `Travel ${stops.length ? "route" : "here"}`}</button>
           <button type="button" className={control} aria-pressed={planning} disabled={busy || game.phase !== "play"} onClick={() => { setPlanning(!planning); setStops([]); }}>{planning ? "Cancel route" : "Waypoints"}</button>
-          <button type="button" className={control} onClick={onTrade}>Trade</button>
-          <button type="button" className={control} onClick={onManage}>Manage</button>
+          <button type="button" className={control} onClick={onTrade}>{t("Trade")}</button>
+          <button type="button" className={control} onClick={onManage}>{t("Manage")}</button>
         </div>
-        {planning && <div className="city-plan-row"><span>Tap stops in order ({stops.length}/6)</span>{stops.length > 0 && <button type="button" onClick={() => setStops(stops.slice(0, -1))}>Undo</button>}</div>}
+        {planning && <div className="city-plan-row"><span>Tap stops in order ({stops.length}/6)</span>{stops.length > 0 && <button type="button" onClick={() => setStops(stops.slice(0, -1))}>{t("Undo")}</button>}</div>}
         {selected.owner !== "player" && <div className="city-attack-row">
-          <label>Soldiers <select aria-label="Attack soldiers" value={send} disabled={busy || !free} onChange={e => setSoldiers(Number(e.target.value))}>{free ? Array.from({ length: free }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>) : <option value={0}>0</option>}</select></label>
+          <label>{t("Soldiers")} <select aria-label="Attack soldiers" value={send} disabled={busy || !free} onChange={e => setSoldiers(Number(e.target.value))}>{free ? Array.from({ length: free }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>) : <option value={0}>0</option>}</select></label>
           <button type="button" className={`${control} border-blood text-blood`} disabled={busy || game.phase !== "play" || !free || game.ap < 1 || !adjacentToPlayer(game, selected.id)} onClick={() => { orderAttack(selected.id, send); setStops([]); setPlanning(false); }}>Attack · 1 move</button>
           <span>{adjacentToPlayer(game, selected.id) ? hitOutlook(game, selected.id, send) : "Border required"}</span>
         </div>}
