@@ -2,7 +2,7 @@ import { t } from "@/lib/localization";
 import { regionEvent } from "@/game/world-events";
 import { useEffect, useRef, useState } from "react";
 import { PRODUCT_IDS, PRODUCTS } from "@/game/content";
-import { money } from "@/game/logic";
+import { localizedMoney as money } from "@/lib/localization";
 import { marketDemandVsSupplyPercent, regionMarket } from "@/game/region-economy";
 import { cityMapOf } from "@/game/city-map";
 import { useRazor } from "@/game/store";
@@ -46,8 +46,8 @@ export function RegionMarket({ game, close, initialProduct = null }: { game: Gam
       <div className="market-location"><span>{present ? "● Your crew is here" : "○ Travel here to buy or sell"}</span><button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)}>{compare ? "Hide comparison" : "Compare regions"}</button></div>
       {!present && <button type="button" className="market-travel" disabled={busy} onClick={() => { travel([selected.id]); close(); }}>Travel to {selected.name}</button>}
       <p className="market-help">Quotes change each week and on arrival. Sales add police heat and reduce prices and buyer demand; buying raises prices. No move cost. Local stock and buyers replenish next week.</p>
-      <p className="market-help" role="status">Available cash: <strong>{money(game.cash)}</strong> · Review quantity and total cost before buying.</p>
-      <div className="inventory-market-summary"><strong>YOUR INVENTORY</strong><div>{PRODUCT_IDS.map(product => <button key={product} type="button" onClick={() => productRefs.current[product]?.scrollIntoView({ block: "start", behavior: "smooth" })}><span>{PRODUCTS[product].name}</span><b>{game.stash[product] ?? 0} units</b><small>{money((game.stash[product] ?? 0) * local.products[product].sell)} est.</small></button>)}</div></div>
+      <p className="market-help" role="status">{t("Available cash:")} <strong>{money(game.cash)}</strong> · Review quantity and total cost before buying.</p>
+      <div className="inventory-market-summary"><strong>{t("YOUR INVENTORY")}</strong><div>{PRODUCT_IDS.map(product => <button key={product} type="button" onClick={() => productRefs.current[product]?.scrollIntoView({ block: "start", behavior: "smooth" })}><span>{PRODUCTS[product].name}</span><b>{game.stash[product] ?? 0} units</b><small>{money((game.stash[product] ?? 0) * local.products[product].sell)} est.</small></button>)}</div></div>
       <div className="market-products">{PRODUCT_IDS.map(product => {
         const q = local.products[product];
         const draft = quantities[product];
@@ -58,7 +58,7 @@ export function RegionMarket({ game, close, initialProduct = null }: { game: Gam
         const canBuy = Math.max(0, Math.min(q.supply, Math.floor(game.cash / q.buy)));
         return <article key={product} ref={node => { productRefs.current[product] = node; }} className="market-product">
           <div className="market-product-heading"><h3>{PRODUCTS[product].name}</h3><span className={trend !== null && trend > 0 ? "market-up" : trend !== null && trend < 0 ? "market-down" : ""}>Sell price change vs previous quote: {trend === null ? "No previous quote" : trend > 0 ? `▲ +${trend}%` : trend < 0 ? `▼ ${trend}%` : "0% (no change)"}</span></div>
-          <div className="market-price-grid"><div><span>SELL / UNIT</span><strong>{money(q.sell)}</strong></div><div><span>BUY / UNIT</span><strong>{money(q.buy)}</strong></div><div><span>DEMAND VS SUPPLY</span><strong>{demandVsSupply === null ? "No stock" : `${demandVsSupply}%`}</strong></div></div>
+          <div className="market-price-grid"><div><span>{t("SELL / UNIT")}</span><strong>{money(q.sell)}</strong></div><div><span>{t("BUY / UNIT")}</span><strong>{money(q.buy)}</strong></div><div><span>{t("DEMAND VS SUPPLY")}</span><strong>{demandVsSupply === null ? "No stock" : `${demandVsSupply}%`}</strong></div></div>
           <p className="market-help">Demand vs supply = buyers wanting units ÷ local stock. Over 100% means buyers outnumber local supply.</p>
           <div className="market-stock"><span>Buyers want {q.buyers}</span><span>Local stock {q.supply}</span><span>You hold {game.stash[product]}</span><span>Affordable: {canBuy} units ({money(canBuy * q.buy)})</span></div>
           <div className="market-trade-controls"><label>{t("Units")}<input aria-label={`${PRODUCTS[product].name} units`} type="number" min="0" max="9999" step="1" inputMode="numeric" value={draft} onChange={e => {
