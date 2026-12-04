@@ -9,6 +9,8 @@ try{
  const page=await browser.newPage({viewport:{width:1000,height:700}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4178');
  await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
+ const trafficBefore=await page.evaluate(()=>window.__hollowDocks.trafficState().vehicles[0].x);
+ await page.waitForFunction(x=>Math.abs(window.__hollowDocks.trafficState().vehicles[0].x-x)>.3,trafficBefore,{timeout:30000});
  await page.getByRole('button',{name:'Jax',exact:true}).click();
  assert.equal(await page.locator('#selection').textContent(),'Jax');
  const before=await page.evaluate(()=>window.__hollowDocks.crewPosition(1));
@@ -40,6 +42,7 @@ try{
  assert.equal(await page.evaluate(()=>window.__hollowDocks.weatherState().rainVisible),false);
  await page.getByRole('button',{name:'Combat demo',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().round),1);
+ await page.waitForFunction(()=>!window.__hollowDocks.trafficState().running);
  await page.getByRole('button',{name:'Rival 1 · 100 HP',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().units[0].ammo),3);
  assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().units[0].ap),1);
@@ -53,6 +56,7 @@ try{
  const outside=await page.evaluate(()=>window.__hollowDocks.crewPosition(0));
  await page.getByRole('button',{name:'Enter HQ',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),true);
+ await page.waitForFunction(()=>!window.__hollowDocks.trafficState().running);
  assert.equal(await page.getByRole('button',{name:'Combat demo',exact:true}).isDisabled(),true);
  for(const [name,id] of [['Planning table','planning'],['Storage','storage'],['Office','office'],['Crew lounge','lounge']]){
    await page.getByRole('button',{name,exact:true}).click();
@@ -62,6 +66,7 @@ try{
  await page.getByRole('button',{name:'Exit HQ',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),false);
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.crewPosition(0)),outside);
+ await page.waitForFunction(()=>window.__hollowDocks.trafficState().running);
  await page.setViewportSize({width:393,height:760});
  await page.getByRole('button',{name:'Reset view'}).click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
