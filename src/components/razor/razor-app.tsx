@@ -1,3 +1,4 @@
+import { t, useLanguage, LanguageSelector } from "@/lib/localization";
 import { TREATMENT_COST } from "@/game/medical";
 import { EmpirePanel } from "./empire-panel";
 import { FightScreen } from "./fight-screen";
@@ -87,6 +88,7 @@ function markClass(owner: Owner): string {
 }
 
 export function RazorApp() {
+  useLanguage();
   const boot = useRazor((s) => s.boot);
   const screen = useRazor((s) => s.screen);
 
@@ -169,18 +171,18 @@ function StartScreen() {
       <div className="absolute inset-0 bg-ink/80" />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-end gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:py-10">
         <div className="max-w-xl">
-          <p className="text-xs font-medium tracking-widest text-gold">DRUG EMPIRE SIMULATION</p>
+          <p className="text-xs font-medium tracking-widest text-gold">{t("DRUG EMPIRE SIMULATION")}</p>
           <h1 className="mt-2 font-display text-6xl leading-none text-paper sm:text-8xl">
             RAZOR
             <span className="block">CITY</span>
           </h1>
           <p className="mt-3 max-w-md text-base text-paper">
-            A fictional port. Four crews. Your lab on the docks. Take blocks before the city takes you.
+            {t("A fictional port. Four crews. Your lab on the docks. Take blocks before the city takes you.")}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-mute">
-            <li>Stock product and station dealers. Corners pay when you close the week.</li>
-            <li>Three moves a week. Spend them to expand, hire, bribe, or hit a rival.</li>
-            <li>Heat brings raids. Three raids end you. Eight blocks crown the city.</li>
+            <li>{t("Stock product and station dealers. Corners pay when you close the week.")}</li>
+            <li>{t("Three moves a week. Spend them to expand, hire, bribe, or hit a rival.")}</li>
+            <li>{t("Heat brings raids. Three raids end you. Eight blocks crown the city.")}</li>
           </ul>
           {hasSave && saveMeta && <p className="mt-4 text-sm text-paper">Current save: {saveMeta.boss} · {saveMeta.crew} · Week {saveMeta.week} · {money(saveMeta.cash)}</p>}
           {legacy.runs > 0 ? (
@@ -194,27 +196,28 @@ function StartScreen() {
           className="w-full max-w-md rounded-xl border border-line bg-panel/95 p-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (hasSave && !window.confirm("Start a new game? Your existing save will be archived before the new game starts.")) return;
+            if (hasSave && !window.confirm(t("Start a new game? Your existing save will be archived before the new game starts."))) return;
             startNew({ boss, crew, difficulty });
           }}
         >
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <img src="/art/reyes.jpg" alt="" className="size-14 rounded-md object-cover" />
             <div className="min-w-0 flex-1">
-              <p className="font-display text-xl tracking-wide text-paper">OPEN THE BOOKS</p>
-              <p className="text-sm text-mute">Default names are prefilled. Edit them to customize your save.</p>
+              <p className="font-display text-xl tracking-wide text-paper">{t("OPEN THE BOOKS")}</p>
+              <p className="text-sm text-mute">{t("Default names are prefilled. Edit them to customize your save.")}</p>
             </div>
             <button
               type="button"
               onClick={() => { void showPrivacyOptions(); }}
               className="shrink-0 rounded-md border border-line px-2 py-2 text-xs text-mute"
             >
-              Privacy
+              {t("Privacy")}
             </button>
           </div>
-          <button type="button" className={btnGhost+" mb-3 w-full"} disabled={billingBusy} onClick={() => { if (window.confirm("Restore the most recent archived save? Your current save will be backed up first.")) useRazor.getState().restoreArchivedSave(); }}>Restore archived save</button>
+          <button type="button" className={btnGhost+" mb-3 w-full"} disabled={billingBusy} onClick={() => { if (window.confirm(t("Restore the most recent archived save? Your current save will be backed up first."))) useRazor.getState().restoreArchivedSave(); }}>{t("Restore archived save")}</button>
+          <LanguageSelector />
           <label className="mb-3 block text-sm text-mute">
-            Your name
+            {t("Your name")}
             <input
               value={boss}
               maxLength={18}
@@ -224,7 +227,7 @@ function StartScreen() {
             />
           </label>
           <label className="mb-3 block text-sm text-mute">
-            Crew name
+            {t("Crew name")}
             <input
               value={crew}
               maxLength={22}
@@ -240,8 +243,8 @@ function StartScreen() {
               onClick={() => setDifficulty("street")}
               className={difficulty === "street" ? btnGold : btnGhost}
             >
-              Street
-              <span className="mt-0.5 block text-xs font-normal opacity-80">Fair heat, room to learn</span>
+              {t("Street")}
+              <span className="mt-0.5 block text-xs font-normal opacity-80">{t("Fair heat, room to learn")}</span>
             </button>
             <button
               type="button"
@@ -249,16 +252,16 @@ function StartScreen() {
               onClick={() => setDifficulty("war")}
               className={difficulty === "war" ? btnGold : btnGhost}
             >
-              War
-              <span className="mt-0.5 block text-xs font-normal opacity-80">Hungrier gangs, hotter cops</span>
+              {t("War")}
+              <span className="mt-0.5 block text-xs font-normal opacity-80">{t("Hungrier gangs, hotter cops")}</span>
             </button>
           </div>
           <button type="submit" disabled={billingBusy} className={`${btnGold} w-full font-display text-lg tracking-wide`}>
-            Take the docks
+            {t("Take the docks")}
           </button>
           {hasSave && saveMeta ? (
             <button type="button" disabled={billingBusy} onClick={continueGame} className={`${btnGhost} mt-2 w-full`}>
-              Continue {saveMeta.crew} · week {saveMeta.week} · {money(saveMeta.cash)}
+              {t("Continue")} {saveMeta.crew} · {t("week")} {saveMeta.week} · {money(saveMeta.cash)}
               {saveMeta.phase === "won" ? " · crowned" : saveMeta.phase === "lost" ? " · finished" : ""}
             </button>
           ) : null}
@@ -480,24 +483,25 @@ function PlayScreen() {
         <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} onSwitch={switchMuted ? undefined : () => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }} switchHasTip={game.week > 1 && switchDismissedWeek !== game.week} toast={toast} />
       </section>
       <nav className="game-bottom" aria-label="Empire actions">
-        <button type="button" disabled={!playing || busy} onClick={() => setModal("market")}><Store size={18} />Market</button>
-        <button type="button" onClick={() => setInventoryOpen(true)}><Package size={18} />Inventory</button>
-        <button type="button" onClick={() => setModal("ledger")}><BookOpen size={18} />Ledger</button>
-        <button type="button" className="game-close-week" disabled={!playing || busy} onClick={() => setClosePromptOpen(true)}>Close week</button>
+        <button type="button" disabled={!playing || busy} onClick={() => setModal("market")}><Store size={18} />{t("Market")}</button>
+        <button type="button" onClick={() => setInventoryOpen(true)}><Package size={18} />{t("Inventory")}</button>
+        <button type="button" onClick={() => setModal("ledger")}><BookOpen size={18} />{t("Ledger")}</button>
+        <button type="button" className="game-close-week" disabled={!playing || busy} onClick={() => setClosePromptOpen(true)}>{t("Close week")}</button>
       </nav>
       </div>
       <div className="contents" inert={forcedPopup || promptOpen || billingBusy}>
       {inspectorOpen && selected && <Sheet title="REGION MANAGEMENT" onClose={() => setInspectorOpen(false)}><Inspector game={game} district={selected} preview={preview} playing={playing && !busy} onEmpire={()=>{setInspectorOpen(false);setEmpireOpen(true);}} /></Sheet>}
-      {settingsOpen && <Sheet title="GAME OPTIONS" onClose={() => setSettingsOpen(false)}>
+      {settingsOpen && <Sheet title={t("GAME OPTIONS")} onClose={() => setSettingsOpen(false)}>
+        <LanguageSelector />
         <p className="text-paper">{game.crew} · {game.boss}</p>
         <p className="mt-2 text-sm text-mute">{game.crewCounts.muscle} muscle · {game.crewCounts.dealers} dealers · {game.strikes}/3 police strikes</p>
         <p className="mt-2 text-sm text-mute">Weekly sales forecast: {money(preview.cash)} · +{Math.round(preview.heat)} heat</p>
-        <button type="button" className="combat-opening mt-4" onClick={() => { setSettingsOpen(false); setCombatOpen(true); }}>Black Market & Training</button>
-        <button type="button" className="combat-opening" onClick={()=>{setSettingsOpen(false);setEmpireOpen(true);}}>Businesses & Crew</button>
-        <button type="button" className="combat-opening" onClick={() => { setSettingsOpen(false); setTutorialStep(0); }}>Replay beginning tutorial</button>
-        <button type="button" className="combat-opening" onClick={toggleSwitch}>{switchMuted ? "Enable Switch advice" : "Mute Switch advice"}</button>
+        <button type="button" className="combat-opening mt-4" onClick={() => { setSettingsOpen(false); setCombatOpen(true); }}>{t("Black Market & Training")}</button>
+        <button type="button" className="combat-opening" onClick={()=>{setSettingsOpen(false);setEmpireOpen(true);}}>{t("Businesses & Crew")}</button>
+        <button type="button" className="combat-opening" onClick={() => { setSettingsOpen(false); setTutorialStep(0); }}>{t("Replay beginning tutorial")}</button>
+        <button type="button" className="combat-opening" onClick={toggleSwitch}>{switchMuted ? t("Enable Switch advice") : t("Mute Switch advice")}</button>
         <AudioSettings /><div className="my-4"><TipSupport /></div>
-        <button type="button" className={btnGhost} onClick={() => { void showPrivacyOptions(); }}>Privacy choices</button>
+        <button type="button" className={btnGhost} onClick={() => { void showPrivacyOptions(); }}>{t("Privacy choices")}</button>
       </Sheet>}
 
       {empireOpen&&<EmpirePanel game={game} close={()=>setEmpireOpen(false)} onDefend={region=>{useRazor.getState().select(region);setEmpireOpen(false);setInspectorOpen(true);}}/>}
@@ -525,14 +529,14 @@ function PlayScreen() {
               <div><p className="font-display text-xl text-gold">SWITCH</p><p className="text-xs text-mute">Your streetwise fixer · Tutorial guide</p></div>
             </div>
             <p className="text-xs font-semibold tracking-widest text-gold">STREET SMARTS · {tutorialStep + 1} / {TUTORIAL_STEPS.length}</p>
-            <h2 id="tutorial-title" className="mt-2 font-display text-2xl text-paper">{TUTORIAL_STEPS[tutorialStep].title}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-paper">{TUTORIAL_STEPS[tutorialStep].body}</p>
-            <p className="mt-4 rounded-lg border-l-2 border-gold bg-ink/60 p-3 text-sm italic text-gold">“{TUTORIAL_STEPS[tutorialStep].tip}”</p>
+            <h2 id="tutorial-title" className="mt-2 font-display text-2xl text-paper">{t(TUTORIAL_STEPS[tutorialStep].title)}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-paper">{t(TUTORIAL_STEPS[tutorialStep].body)}</p>
+            <p className="mt-4 rounded-lg border-l-2 border-gold bg-ink/60 p-3 text-sm italic text-gold">“{t(TUTORIAL_STEPS[tutorialStep].tip)}”</p>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-              <button type="button" className={btnGhost} onClick={finishTutorial}>Skip tutorial</button>
+              <button type="button" className={btnGhost} onClick={finishTutorial}>{t("Skip tutorial")}</button>
               <div className="flex gap-2">
-                {tutorialStep > 0 && <button type="button" className={btnGhost} onClick={() => setTutorialStep(s => s === null ? null : Math.max(0, s - 1))}>Back</button>}
-                <button type="button" className={btnGold} onClick={() => tutorialStep === TUTORIAL_STEPS.length - 1 ? finishTutorial() : setTutorialStep(s => s === null ? null : s + 1)}>{tutorialStep === TUTORIAL_STEPS.length - 1 ? "Start playing" : "Next"}</button>
+                {tutorialStep > 0 && <button type="button" className={btnGhost} onClick={() => setTutorialStep(s => s === null ? null : Math.max(0, s - 1))}>{t("Back")}</button>}
+                <button type="button" className={btnGold} onClick={() => tutorialStep === TUTORIAL_STEPS.length - 1 ? finishTutorial() : setTutorialStep(s => s === null ? null : s + 1)}>{tutorialStep === TUTORIAL_STEPS.length - 1 ? t("Start playing") : t("Next")}</button>
               </div>
             </div>
           </section>
@@ -545,8 +549,8 @@ function PlayScreen() {
             <h2 className="mt-2 text-xl font-semibold text-paper">{switchTip.title}</h2>
             <p className="mt-3 text-sm leading-relaxed text-paper">{switchTip.message}</p>
             <div className="mt-5 flex flex-wrap justify-between gap-2">
-              <button type="button" className={btnGhost} onClick={() => { toggleSwitch(); setSwitchOpen(false); }}>Mute advice</button>
-              <button type="button" className={btnGold} onClick={() => setSwitchOpen(false)}>Got it, Switch</button>
+              <button type="button" className={btnGhost} onClick={() => { toggleSwitch(); setSwitchOpen(false); }}>{t("Mute advice")}</button>
+              <button type="button" className={btnGold} onClick={() => setSwitchOpen(false)}>{t("Got it, Switch")}</button>
             </div>
           </section>
         </div>
@@ -554,11 +558,11 @@ function PlayScreen() {
       {closePromptOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/90 p-3">
           <section role="alertdialog" aria-modal="true" aria-labelledby="close-week-title" className="w-full max-w-md rounded-xl border border-gold bg-panel p-5">
-            <h2 id="close-week-title" className="font-display text-2xl text-paper">Close week {game.week}?</h2>
-            <p className="mt-2 text-sm text-mute">Calculate sales and other results, then review them before beginning the next week. Unused moves will be lost.</p>
+            <h2 id="close-week-title" className="font-display text-2xl text-paper">{t("Close week")} {game.week}?</h2>
+            <p className="mt-2 text-sm text-mute">{t("Calculate sales and other results, then review them before beginning the next week. Unused moves will be lost.")}</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <button type="button" className={btnGhost} onClick={() => setClosePromptOpen(false)}>Cancel</button>
-              <button type="button" className={btnGold} onClick={() => { setClosePromptOpen(false); closeWeek(); }}>Confirm close week</button>
+              <button type="button" className={btnGhost} onClick={() => setClosePromptOpen(false)}>{t("Cancel")}</button>
+              <button type="button" className={btnGold} onClick={() => { setClosePromptOpen(false); closeWeek(); }}>{t("Confirm close week")}</button>
             </div>
           </section>
         </div>
@@ -566,11 +570,11 @@ function PlayScreen() {
       {exitPromptOpen && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/85 p-3 sm:items-center">
           <section role="alertdialog" aria-modal="true" aria-labelledby="return-to-menu-title" className="w-full max-w-md rounded-xl border border-line bg-panel p-5">
-            <h2 id="return-to-menu-title" className="font-display text-2xl text-paper">Return to main menu?</h2>
-            <p className="mt-2 text-sm text-mute">Your current progress will be saved. You can continue from the main menu.</p>
+            <h2 id="return-to-menu-title" className="font-display text-2xl text-paper">{t("Return to main menu?")}</h2>
+            <p className="mt-2 text-sm text-mute">{t("Your current progress will be saved. You can continue from the main menu.")}</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <button type="button" className={btnGhost} onClick={() => setExitPromptOpen(false)}>Keep playing</button>
-              <button type="button" className={btnGold} onClick={pauseGame}>Save &amp; main menu</button>
+              <button type="button" className={btnGhost} onClick={() => setExitPromptOpen(false)}>{t("Keep playing")}</button>
+              <button type="button" className={btnGold} onClick={pauseGame}>{t("Save & main menu")}</button>
             </div>
           </section>
         </div>
@@ -641,7 +645,7 @@ function Inspector({
         {gang ? <Portrait src={gang.portrait} alt="" /> : district.owner === "player" ? <Portrait src="/art/reyes.jpg" alt="" /> : null}
       </div>
       <p className="mt-2 text-sm text-mute">{district.blurb}</p>
-      <button type="button" className="combat-opening mt-3" onClick={onEmpire}>Businesses & Crew</button>
+      <button type="button" className="combat-opening mt-3" onClick={onEmpire}>{t("Businesses & Crew")}</button>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
         <div>
           <dt className="text-xs text-mute">Purse</dt>
@@ -652,7 +656,7 @@ function Inspector({
           <dd className="text-paper">{heatWord(district.heatMod)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-mute">Defense</dt>
+          <dt className="text-xs text-mute">{t("Defense")}</dt>
           <dd className="text-paper">{district.defense}</dd>
         </div>
       </dl>
@@ -670,7 +674,7 @@ function Inspector({
       {district.owner === "player" ? (
         <div className="mt-4 space-y-3 border-t border-line pt-3">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-mute">Loyalty</span>
+            <span className="text-mute">{t("Loyalty")}</span>
             <span className="text-paper">{district.loyalty}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-ink">
@@ -936,7 +940,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
       <article role="dialog" aria-modal="true" aria-label={title} className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="font-display text-2xl tracking-wide">{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md border border-line">
+          <button type="button" aria-label={t("Close")} onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md border border-line">
             <X className="size-4" />
           </button>
         </header>
