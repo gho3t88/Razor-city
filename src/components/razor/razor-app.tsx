@@ -100,7 +100,7 @@ function AudioSettings() {
   const muted = useRazor(s=>s.muted);
   const toggleMute = useRazor(s=>s.toggleMute);
   const channels: [keyof Volumes,string][] = [["master","Master volume"],["music","Music"],["effects","Sound effects"],["ambience","City ambience"]];
-  return <section className="my-4 rounded-md border border-line bg-panel-2 p-3" aria-label="Audio settings">
+  return <section className="my-4 rounded-md border border-line bg-panel-2 p-3" aria-label={t("Audio settings")}>
     <h3 className="font-display text-lg text-paper">{t("Audio Settings")}</h3>
     {channels.map(([key,label])=><label key={key} className="mt-3 block text-sm text-paper">
       <span className="flex justify-between"><span>{t(label)}</span><span>{volumes[key]}%</span></span>
@@ -154,11 +154,11 @@ function StartScreen() {
             <li>{t("Three moves a week. Spend them to expand, hire, bribe, or hit a rival.")}</li>
             <li>{t("Heat brings raids. Three raids end you. Eight blocks crown the city.")}</li>
           </ul>
-          {hasSave && saveMeta && <p className="mt-4 text-sm text-paper">Current save: {saveMeta.boss} · {saveMeta.crew} · Week {saveMeta.week} · {money(saveMeta.cash)}</p>}
+          {hasSave && saveMeta && <p className="mt-4 text-sm text-paper">{t("Current save:")} {saveMeta.boss} · {saveMeta.crew} · {t("Week")} {saveMeta.week} · {money(saveMeta.cash)}</p>}
           {legacy.runs > 0 ? (
             <p className="mt-4 text-sm text-gold">
-              Completed-run records: {legacy.wins} crown{legacy.wins === 1 ? "" : "s"}
-              {legacy.bestWeek != null ? ` · fastest week ${legacy.bestWeek}` : ""} · best book {money(legacy.bestWorth)}
+              {t("Completed-run records:")} {legacy.wins} {t("Crowns")}
+              {legacy.bestWeek != null ? ` · ${t("fastest week")} ${legacy.bestWeek}` : ""} · {t("best book")} {money(legacy.bestWorth)}
             </p>
           ) : null}
         </div>
@@ -249,7 +249,7 @@ function SwitchPortrait({ size = 64 }: { size?: number }) {
       src="/characters/switch.webp"
       width={size}
       height={Math.round(size * 1.6)}
-      alt="Switch, the braided streetwise fixer in black and red streetwear"
+      alt={t("Switch, the braided streetwise fixer in black and red streetwear")}
       className="shrink-0 rounded-lg border border-gold/60 object-cover object-top"
       style={{ width: size, height: Math.round(size * 1.6) }}
     />
@@ -438,21 +438,21 @@ function PlayScreen() {
     <main className="game-viewport">
       <div className={`flex min-h-0 flex-1 flex-col ${shaking ? "shake" : ""}`} inert={backgroundLocked} aria-hidden={backgroundLocked || undefined} data-game-background>
       <header className="game-topbar">
-        <div className="game-brand"><strong>RAZOR CITY</strong><span>WK {game.phase === "summary" || game.phase === "event" ? (game.report?.closedWeek ?? game.week) : game.week} · {game.difficulty.toUpperCase()}</span></div>
+        <div className="game-brand"><strong>RAZOR CITY</strong><span>{t("Week")} {game.phase === "summary" || game.phase === "event" ? (game.report?.closedWeek ?? game.week) : game.week} · {t(game.difficulty === "war" ? "War" : "Street").toLocaleUpperCase()}</span></div>
         <button type="button" className="contacts-trigger" aria-label={t("Contacts and active deals")} onClick={() => setContactsOpen(true)}>{t("Deals")} {game.encounters?.deals.filter(d => d.status === "active").length || ""}</button>
         <button type="button" className="game-icon game-sound" aria-label={t(muted ? "Unmute" : "Mute")} onClick={toggleMute}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
         <button type="button" className="game-icon game-settings" aria-label={t("Game options")} onClick={() => setSettingsOpen(true)}>•••</button>
       </header>
-      <div className="game-stats" aria-label="Empire stats">
+      <div className="game-stats" aria-label={t("Empire stats")}>
         <span><Coins size={14} /><strong>{money(game.cash)}</strong></span>
         <span title={`Police heat; ${game.strikes} strikes`}><Flame size={14} /><strong>{Math.round(game.heat)}</strong><small>{t("heat")}</small></span>
         <span><Shield size={14} /><strong>{game.respect}</strong></span>
         <span><strong>{game.ap}/{game.maxAp}</strong><small>{t("moves")}</small></span>
       </div>
-      <section className="game-map-space" aria-label="City operations">
+      <section className="game-map-space" aria-label={t("City operations")}>
         <CityMap game={game} onManage={() => setInspectorOpen(true)} onTrade={() => setTradeOpen(true)} onGear={() => setCombatOpen(true)} onSwitch={switchMuted ? undefined : () => { setSwitchOpen(true); setSwitchDismissedWeek(game.week); }} switchHasTip={game.week > 1 && switchDismissedWeek !== game.week} toast={toast} />
       </section>
-      <nav className="game-bottom" aria-label="Empire actions">
+      <nav className="game-bottom" aria-label={t("Empire actions")}>
         <button type="button" disabled={!playing || busy} onClick={() => setModal("market")}><Store size={18} />{t("Market")}</button>
         <button type="button" onClick={() => setInventoryOpen(true)}><Package size={18} />{t("Inventory")}</button>
         <button type="button" onClick={() => setModal("ledger")}><BookOpen size={18} />{t("Ledger")}</button>
@@ -464,8 +464,8 @@ function PlayScreen() {
       {settingsOpen && <Sheet title={t("GAME OPTIONS")} onClose={() => setSettingsOpen(false)}>
         <LanguageSelector />
         <p className="text-paper">{game.crew} · {game.boss}</p>
-        <p className="mt-2 text-sm text-mute">{game.crewCounts.muscle} muscle · {game.crewCounts.dealers} dealers · {game.strikes}/3 police strikes</p>
-        <p className="mt-2 text-sm text-mute">Weekly sales forecast: {money(preview.cash)} · +{Math.round(preview.heat)} heat</p>
+        <p className="mt-2 text-sm text-mute">{game.crewCounts.muscle} {t("muscle")} · {game.crewCounts.dealers} {t("dealers")} · {game.strikes}/3 {t("police strikes")}</p>
+        <p className="mt-2 text-sm text-mute">{t("Weekly sales forecast:")} {money(preview.cash)} · +{Math.round(preview.heat)} {t("heat")}</p>
         <button type="button" className="combat-opening mt-4" onClick={() => { setSettingsOpen(false); setCombatOpen(true); }}>{t("Black Market & Training")}</button>
         <button type="button" className="combat-opening" onClick={()=>{setSettingsOpen(false);setEmpireOpen(true);}}>{t("Businesses & Crew")}</button>
         <button type="button" className="combat-opening" onClick={() => { setSettingsOpen(false); setTutorialStep(0); }}>{t("Replay beginning tutorial")}</button>
@@ -498,7 +498,7 @@ function PlayScreen() {
               <SwitchPortrait size={100} />
               <div><p className="font-display text-xl text-gold">SWITCH</p><p className="text-xs text-mute">{t("Your streetwise fixer · Tutorial guide")}</p></div>
             </div>
-            <p className="text-xs font-semibold tracking-widest text-gold">STREET SMARTS · {tutorialStep + 1} / {TUTORIAL_STEPS.length}</p>
+            <p className="text-xs font-semibold tracking-widest text-gold">{t("STREET SMARTS")} · {tutorialStep + 1} / {TUTORIAL_STEPS.length}</p>
             <h2 id="tutorial-title" className="mt-2 font-display text-2xl text-paper">{t(TUTORIAL_STEPS[tutorialStep].title)}</h2>
             <p className="mt-3 text-sm leading-relaxed text-paper">{t(TUTORIAL_STEPS[tutorialStep].body)}</p>
             <p className="mt-4 rounded-lg border-l-2 border-gold bg-ink/60 p-3 text-sm italic text-gold">“{t(TUTORIAL_STEPS[tutorialStep].tip)}”</p>
@@ -514,7 +514,7 @@ function PlayScreen() {
       )}
       {switchOpen && switchTip && (
         <div className="fixed inset-0 z-[115] flex items-center justify-center bg-ink/85 p-4">
-          <section role="dialog" aria-modal="true" aria-label="Advice from Switch" className="w-full max-w-md rounded-xl border border-gold bg-panel p-5">
+          <section role="dialog" aria-modal="true" aria-label={t("Advice from Switch")} className="w-full max-w-md rounded-xl border border-gold bg-panel p-5">
             <div className="flex items-center gap-3"><SwitchPortrait size={56} /><p className="text-lg font-display text-gold">{t("SWITCH · STREET INTEL")}</p></div>
             <h2 className="mt-2 text-xl font-semibold text-paper">{t(switchTip.title)}</h2>
             <p className="mt-3 text-sm leading-relaxed text-paper">{t(switchTip.message)}</p>
@@ -651,7 +651,7 @@ function Inspector({
             <div className="h-full bg-gold" style={{ width: `${district.loyalty}%` }} />
           </div>
           <p className="text-sm text-mute">
-            Corners {district.corners}/3
+            {t("Corners")} {district.corners}/3
             {district.lab ? " · lab on site" : ""}
             {quote
               ? ` · about ${quote.units} ${PRODUCTS[quote.product].name} for ${money(quote.cash)}`
@@ -695,7 +695,7 @@ function Inspector({
           </div>
           <Action
             label={fortCost == null ? "Corner is maxed" : armed === "fort" ? `Confirm fortify · ${money(fortCost)}` : `Fortify corner · ${money(fortCost)}`}
-            detail="One move. Raises what this block can sell."
+            detail={t("One move. Raises what this block can sell.")}
             disabled={!!noMove || fortCost == null}
             kind="ghost"
             onClick={() => {
@@ -710,15 +710,15 @@ function Inspector({
           {district.lab ? (
             <div className="grid grid-cols-2 gap-2">
               <Action
-                label="Cook Dust · $560"
-                detail="14 units, one move."
+                label={t("Cook Dust · $560")}
+                detail={t("14 units, one move.")}
                 disabled={!!noMove}
                 kind="ghost"
                 onClick={() => commit(cook(game, district.id, "dust"))}
               />
               <Action
-                label="Cook Grow · $392"
-                detail="14 units, one move."
+                label={t("Cook Grow · $392")}
+                detail={t("14 units, one move.")}
                 disabled={!!noMove}
                 kind="ghost"
                 onClick={() => commit(cook(game, district.id, "grow"))}
@@ -746,7 +746,7 @@ function Inspector({
           />
           <Action
             label={armed === "shake" ? "Confirm the shake · $500" : "Shake the block · $500"}
-            detail="Cheaper, louder, easier to fail."
+            detail={t("Cheaper, louder, easier to fail.")}
             disabled={!!noMove || !adj}
             kind="danger"
             onClick={() => {
@@ -776,7 +776,7 @@ function Inspector({
               type="button"
               className="inline-flex size-11 items-center justify-center rounded-md border border-line"
               onClick={() => setSend((n) => Math.max(1, n - 1))}
-              aria-label="Fewer soldiers"
+              aria-label={t("Fewer soldiers")}
             >
               <Minus className="size-4" />
             </button>
@@ -785,7 +785,7 @@ function Inspector({
               type="button"
               className="inline-flex size-11 items-center justify-center rounded-md border border-line"
               onClick={() => setSend((n) => Math.min(freeM, n + 1))}
-              aria-label="More soldiers"
+              aria-label={t("More soldiers")}
             >
               <Plus className="size-4" />
             </button>
@@ -807,7 +807,7 @@ function Inspector({
           />
           <Action
             label={`Buy a truce · ${money(truceCost(gang))}`}
-            detail="Four quieter weeks. Costs a move and a little respect."
+            detail={t("Four quieter weeks. Costs a move and a little respect.")}
             disabled={!!noMove || !gang.alive}
             kind="ghost"
             onClick={() => commit(truce(game, gang.id))}
@@ -817,15 +817,15 @@ function Inspector({
 
       <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3">
         {(game.wounded?.count ?? 0) > 0 && <div className="col-span-2 rounded border border-line p-3">
-          <p className="font-semibold text-paper">Field hospital · {game.wounded!.count} wounded</p>
+          <p className="font-semibold text-paper">{t("FIELD HOSPITAL")} · {game.wounded!.count} {t("wounded")}</p>
           <p className="text-sm text-mute">{t("Injured soldiers cannot fight. Treat them before the next week or they may die.")}</p>
-          <button type="button" className={btnGhost} disabled={!!noMove || game.cash < TREATMENT_COST} onClick={() => useRazor.getState().treatWounded(1)}>Treat one · {money(TREATMENT_COST)}</button>
-          <button type="button" className={btnGhost} disabled={!!noMove || game.cash < game.wounded!.count * TREATMENT_COST} onClick={() => useRazor.getState().treatWounded(game.wounded!.count)}>Treat all · {money(game.wounded!.count * TREATMENT_COST)}</button>
+          <button type="button" className={btnGhost} disabled={!!noMove || game.cash < TREATMENT_COST} onClick={() => useRazor.getState().treatWounded(1)}>{t("Treat one")} · {money(TREATMENT_COST)}</button>
+          <button type="button" className={btnGhost} disabled={!!noMove || game.cash < game.wounded!.count * TREATMENT_COST} onClick={() => useRazor.getState().treatWounded(game.wounded!.count)}>{t("Treat all")} · {money(game.wounded!.count * TREATMENT_COST)}</button>
         </div>}
-        <Action label="Hire muscle · $700" detail={`${freeM} free of ${game.crewCounts.muscle}`} disabled={!!noMove} kind="ghost" onClick={() => commit(recruit(game, "muscle"))} />
-        <Action label="Hire dealer · $1,500" detail={`${freeD} free of ${game.crewCounts.dealers}`} disabled={!!noMove} kind="ghost" onClick={() => commit(recruit(game, "dealers"))} />
-        <Action label={t("Lay low")} detail="Drop heat. Lose a scrap of respect." disabled={!!noMove || game.heat < 8} kind="ghost" onClick={() => commit(layLow(game))} />
-        <Action label={`Bribe · ${money(bribeCost(game))}`} detail="A sergeant looks away." disabled={!!noMove} kind="ghost" onClick={() => commit(bribe(game))} />
+        <Action label={t("Hire muscle · $700")} detail={`${freeM} free of ${game.crewCounts.muscle}`} disabled={!!noMove} kind="ghost" onClick={() => commit(recruit(game, "muscle"))} />
+        <Action label={t("Hire dealer · $1,500")} detail={`${freeD} free of ${game.crewCounts.dealers}`} disabled={!!noMove} kind="ghost" onClick={() => commit(recruit(game, "dealers"))} />
+        <Action label={t("Lay low")} detail={t("Drop heat. Lose a scrap of respect.")} disabled={!!noMove || game.heat < 8} kind="ghost" onClick={() => commit(layLow(game))} />
+        <Action label={`${t("Bribe")} · ${money(bribeCost(game))}`} detail={t("A sergeant looks away.")} disabled={!!noMove} kind="ghost" onClick={() => commit(bribe(game))} />
       </div>
       {noMove ? <p className="mt-2 text-sm text-mute">{t(noMove)}</p> : null}
     </div>
@@ -967,9 +967,9 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
                 <p className="text-gold">{money(price)}</p>
               </div>
               <p className="text-sm text-mute">{t(p.blurb)}</p>
-              <p className="text-xs text-mute">5 units: {money(price * 5)} · 10 units: {money(price * 10)}</p>
+              <p className="text-xs text-mute">5 {t("units")}: {money(price * 5)} · 10 {t("units")}: {money(price * 10)}</p>
               <p className="mt-1 text-sm text-paper">
-                Street {money(game.prices[id].street)} · you hold {game.stash[id]} · affordable {afford}
+                {t("Street")} {money(game.prices[id].street)} · {t("You hold")} {game.stash[id]} · {t("affordable")} {afford}
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 <button type="button" className={btnGhost} disabled={adBusy || afford < 5} onClick={() => confirmPurchase(id, 5)}>
@@ -1026,7 +1026,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
         </div>
       </div>
       <p className="mb-4 text-sm text-mute">
-        Crown the city with {WIN_BLOCKS} blocks, a book of {money(WIN_WORTH)} at {WIN_RESPECT} respect, or by ending every rival crew. Three raids bury you.
+        {tf("Crown the city with {blocks} blocks, a book of {cash} at {respect} respect, or by ending every rival crew. Three raids bury you.",{blocks:WIN_BLOCKS,cash:money(WIN_WORTH),respect:WIN_RESPECT})}
       </p>
       <ul className="space-y-3">
         {GANG_IDS.map((id: GangId) => {
@@ -1059,7 +1059,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
         ))}
       </ul>
       <p className="mt-4 text-sm text-mute">
-        Earned {money(game.stats.earned)} · spent {money(game.stats.spent)} · sold {game.stats.productSold} · raids {game.stats.raids}
+        {t("Earned")} {money(game.stats.earned)} · {t("spent")} {money(game.stats.spent)} · {t("sold")} {game.stats.productSold} · {t("raids")} {game.stats.raids}
       </p>
       <button type="button" className={`${btnDanger} mt-4 w-full`} onClick={() => setConfirmBurn(true)}>
         {t("Burn this save")}
@@ -1122,7 +1122,7 @@ function SummarySheet() {
               const after = inventoryAfter[id];
               const sold = report.sold.filter(line => line.product === id).reduce((sum, line) => sum + line.units, 0);
               const change = before === undefined ? null : after - before;
-              return <div key={id} className="flex flex-wrap justify-between gap-1 text-sm"><strong>{PRODUCTS[id].name}</strong><span>{sold} sold · {before === undefined ? `${after} remaining` : `${before} → ${after} (${change! > 0 ? "+" : ""}${change})`}</span></div>;
+              return <div key={id} className="flex flex-wrap justify-between gap-1 text-sm"><strong>{PRODUCTS[id].name}</strong><span>{sold} {t("sold")} · {before === undefined ? `${after} ${t("remaining")}` : `${before} → ${after} (${change! > 0 ? "+" : ""}${change})`}</span></div>;
             })}
           </div>
           <h3 className="mt-4 font-display text-lg text-paper">{t("City activity")}</h3>
@@ -1133,7 +1133,7 @@ function SummarySheet() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-mute">Alive crews: {aliveGangs(game).length}. Your blocks: {game.districts.filter((d) => d.owner === "player").length}.</p>
+          <p className="mt-3 text-sm text-mute">{t("Alive crews:")} {aliveGangs(game).length}. {t("Your blocks:")} {game.districts.filter((d) => d.owner === "player").length}.</p>
         </div>
         <div className="shrink-0 border-t border-line p-3">
           <button type="button" className={`${btnGold} w-full font-display text-lg tracking-wide`} onClick={() => {
