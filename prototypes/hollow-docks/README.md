@@ -37,3 +37,6 @@ Enter and exit a separate furnished cutaway warehouse interior, with planning ta
 
 ## Checkpoint 06: Ambient traffic
 Four vehicles circulate on two fixed curb lanes. Traffic stops and hides during combat or headquarters visits; exploration restores it. Existing pedestrians continue their ambient patrol. Browser checks verify movement and mode isolation. This is decorative traffic, not a simulated transport economy or obstacle-aware street system. Vehicles recycle at the lane ends. Next: gameplay integration and mobile packaging.
+
+## Checkpoint 07: Original campaign engine integration
+The 3D HQ now uses the original game's createGame, region market, recruiting, stationing, territory upgrade, medical, week closing and choice/report functions. No duplicate economy rules. Experimental campaign saves are stored under a separate key; production saves and billing are never touched. Browser checks exercise purchases, sales, recruiting, upgrades and reload persistence. This is an English-only experimental UI; full localization, connecting the demo encounter to campaign outcomes, real campaign travel and Android packaging remain incomplete.
