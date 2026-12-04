@@ -157,7 +157,7 @@ function StartScreen() {
           {hasSave && saveMeta && <p className="mt-4 text-sm text-paper">{t("Current save:")} {saveMeta.boss} · {saveMeta.crew} · {t("Week")} {saveMeta.week} · {money(saveMeta.cash)}</p>}
           {legacy.runs > 0 ? (
             <p className="mt-4 text-sm text-gold">
-              {t("Completed-run records:")} {legacy.wins} {t("Crowns")}
+              {t("Completed-run records:")} {tf(legacy.wins===1?"{count} crown":"{count} crowns",{count:legacy.wins})}
               {legacy.bestWeek != null ? ` · ${t("fastest week")} ${legacy.bestWeek}` : ""} · {t("best book")} {money(legacy.bestWorth)}
             </p>
           ) : null}
@@ -767,7 +767,7 @@ function Inspector({
             {gang.name} · {gang.boss}
           </p>
           <p className="text-sm text-mute">
-            {t(relationWord(gang.relation, gang.truceWeeks))} · {gang.muscle} muscle
+            {t(relationWord(gang.relation, gang.truceWeeks))} · {gang.muscle} {t("muscle")}
             {gang.truceWeeks > 0 ? ` · truce ${gang.truceWeeks}w` : ""}
           </p>
           <div className="flex items-center gap-2">
@@ -1042,7 +1042,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
                 </p>
                 <p className="text-sm text-mute">{g.boss}</p>
                 <p className="text-sm text-paper">
-                  {t(relationWord(g.relation, g.truceWeeks))} · {g.muscle} muscle · {held} block{held === 1 ? "" : "s"}
+                  {t(relationWord(g.relation, g.truceWeeks))} · {g.muscle} {t("muscle")} · {tf(held===1?"{count} block":"{count} blocks",{count:held})}
                 </p>
               </div>
             </li>
