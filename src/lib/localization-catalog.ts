@@ -4044,3 +4044,33 @@ export function translate(language: Language,key: string): string {return lookup
 export function formatTranslation(language: Language, key: string, values: Record<string,string|number>): string {
  return translate(language,key).replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g,(token,name:string)=>Object.hasOwn(values,name)?String(values[name]):token);
 }
+
+/** Legacy saves contain English sentences rather than template IDs. Match only entire known
+ * sentences and interpolate captured values. Never rewrite the saved string. */
+function escapePattern(text: string): string {
+ return text.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&");
+}
+const templates = rows.flatMap(row=>{
+ const key=row[0], fields:string[]=[];
+ const parts=key.split(/(\{[a-zA-Z][a-zA-Z0-9_]*\})/g);
+ if(parts.length===1)return [];
+ const expression=parts.map(part=>{
+  const placeholder=/^\{([a-zA-Z][a-zA-Z0-9_]*)\}$/.exec(part);
+  if(!placeholder)return escapePattern(part);
+  fields.push(placeholder[1]); return "(.+?)";
+ }).join("");
+ return [{key,fields,pattern:new RegExp("^"+expression+"$"), specificity:key.replace(/\{[^}]+\}/g,"").length}];
+}).sort((a,b)=>b.specificity-a.specificity);
+export function translateMessage(language: Language, message: string): string {
+ if(language==="en")return message;
+ const direct=lookup.get(message);
+ if(direct)return direct[languages.indexOf(language)] || message;
+ for(const template of templates){
+  const match=template.pattern.exec(message);
+  if(!match)continue;
+  const values:Record<string,string>={};
+  template.fields.forEach((field,i)=>{values[field]=field==="relation"?translate(language,match[i+1]):match[i+1];});
+  return formatTranslation(language,template.key,values);
+ }
+ return message;
+}
