@@ -1,5 +1,5 @@
 import {useSyncExternalStore, useEffect} from "react";
-import {languages, languageNames, resolveLanguage, translate, type Language} from "./localization-catalog";
+import {languages, languageNames, resolveLanguage, translate, formatTranslation, type Language} from "./localization-catalog";
 type Preference = Language | "auto";
 const KEY = "razor-language-v1";
 function readPreference(): Preference {
@@ -12,6 +12,7 @@ function subscribe(listener: () => void) { listeners.add(listener); return () =>
 function notify() { for (const listener of listeners) listener(); }
 export function activeLanguage(): Language { return preference === "auto" ? resolveLanguage(globalThis.navigator?.language || "en") : preference; }
 export function t(key: string): string { return translate(activeLanguage(), key); }
+export function tf(key: string, values: Record<string,string|number>): string { return formatTranslation(activeLanguage(),key,values); }
 export function setLanguage(value: Preference) {
   if (value !== "auto" && !languages.includes(value)) return;
   preference = value;
