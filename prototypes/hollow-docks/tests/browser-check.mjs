@@ -22,6 +22,11 @@ try{
  await page.getByRole('button',{name:'Low',exact:true}).waitFor();
  await page.getByRole('button',{name:'Rotate',exact:true}).click();
  await page.screenshot({path:'night-preview.png'});
+ await page.getByRole('button',{name:'Rain',exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.weatherState()),{wet:true,night:true,high:false,rainVisible:true,puddlesVisible:true});
+ await page.screenshot({path:'rain-preview.png'});
+ await page.getByRole('button',{name:'Clear',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.weatherState().rainVisible),false);
  await page.setViewportSize({width:393,height:760});
  await page.getByRole('button',{name:'Reset view'}).click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
