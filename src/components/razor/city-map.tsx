@@ -201,7 +201,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
       </div>
       <div className="city-orders">
         <div className="city-selection"><div><p className="city-eyebrow" style={{ color: colors[selected.owner] }}>{owner}</p><h3>{selected.name}</h3></div><span>{busy ? "ORDER ACTIVE" : `DEF ${selected.defense}`}</span></div>
-        {regionEvent(game,selected.id)&&<p className="city-event-strip">{regionEvent(game,selected.id)!.name} · Local market & travel effects</p>}
+        {regionEvent(game,selected.id)&&<p className="city-event-strip">{t(regionEvent(game,selected.id)!.name)} · Local market & travel effects</p>}
         <div className="city-market-note"><span>{localMarket.eventProduct ? `${PRODUCTS[localMarket.eventProduct].name} ${localMarket.event === "surge" ? "▲ PRICE SPIKE" : "▼ PRICE DROP"}` : "LOCAL PRICES & DEMAND"}</span><span>Dust ${localMarket.products.dust.sell}/unit</span></div>
         <div className="city-action-row">
           <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2 || (!stops.length && selected.id === map.locationId)} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>{!stops.length && selected.id === map.locationId ? "Already here" : `Travel ${stops.length ? "route" : "here"}`}</button>
