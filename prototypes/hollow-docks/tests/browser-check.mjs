@@ -9,6 +9,13 @@ try{
  const page=await browser.newPage({viewport:{width:1000,height:700}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4178');
  await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.guideState().open),true);
+ await page.getByRole('button',{name:'Meet your crew',exact:true}).click();
+ await page.getByRole('button',{name:'Learn the business',exact:true}).click();
+ await page.getByRole('button',{name:'Enter headquarters',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),true);
+ await page.getByRole('button',{name:'Exit HQ',exact:true}).click();
+ await page.getByRole('button',{name:'Squad controls',exact:true}).click();
  const trafficBefore=await page.evaluate(()=>window.__hollowDocks.trafficState().vehicles[0].x);
  await page.waitForFunction(x=>Math.abs(window.__hollowDocks.trafficState().vehicles[0].x-x)>.3,trafficBefore,{timeout:30000});
  await page.getByRole('button',{name:'Jax',exact:true}).click();
@@ -92,6 +99,7 @@ try{
  const saved=await page.evaluate(()=>window.__hollowDocks.campaignState());
  await page.reload();await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.campaignState()),saved);
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.guideState().open),false);
  assert.equal(await page.evaluate(()=>localStorage.getItem('razor-city-save-v1')),null);
  assert.deepEqual(errors,[]);
  console.log('PASS WebGL initialization, crew movement, night mode, graphics setting, camera controls, crew inspection and mobile viewport');
