@@ -46,3 +46,6 @@ Switch introduces the boss role and HQ stations through a first-launch briefing;
 
 ## Checkpoint 09: Zero-cost photographic art
 Build-time CC0 texture imports from Poly Haven: factory_brick, asphalt_02, concrete_floor_02, corrugated_iron. Each has 1K color, GL normal and roughness maps. Build bundles local JPEG files and a source/license/SHA-256 manifest; no runtime internet required. Browser checks require all twelve maps to load. Geometry remains procedural, and this is not a final visual quality guarantee. No paid assets.
+
+## Checkpoint 10: Mobile HUD and street details
+Consolidated HQ entry/exit, moved diagnostics and camera/weather controls into View settings, added Switch's state-based next objective with direct station navigation, and a projected HQ marker when on-screen. Instanced street furniture and markings add density without hundreds of separate draw calls. The 3D geometry is still mostly procedural. This checkpoint does not add campaign combat outcomes or a full city map.
