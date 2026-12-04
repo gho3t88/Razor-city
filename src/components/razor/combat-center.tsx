@@ -43,7 +43,7 @@ export function CombatCenter({ game, close }: { game: GameState; close: () => vo
       const product = products.find(p => p.id === pack.id);
       return <div className="credit-pack" key={pack.id}><div><strong>{pack.credits}</strong><span>{localize("Street Credits")}</span></div><button type="button" disabled={busy || !enabled || !product} onClick={() => void purchase(pack.id)}>{product ? product.price : localize("Not available")}</button></div>;
     })}<button type="button" className="combat-shop-link" disabled={purchasing} onClick={() => void refreshWallet()}>{localize("Refresh wallet")}</button></>}
-    {(message || toast) && <p className="combat-feedback" role="status">{localize(message || toast)}</p>}
+    {(message || toast) && <p className="combat-feedback" role="status">{localize(message || toast || "")}</p>}
   </ContactDialog>;
 }
 
