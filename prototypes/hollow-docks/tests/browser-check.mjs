@@ -14,6 +14,9 @@ try{
  await page.waitForFunction(()=>{const s=window.__hollowDocks.modelState();return s.failed>0||s.instances===20;},{},{timeout:60000});
  const models=await page.evaluate(()=>window.__hollowDocks.modelState());
  assert.equal(models.loaded,8);assert.equal(models.failed,0);assert.equal(models.instances,20);assert.ok(models.triangles>0);
+ const road=await page.evaluate(()=>window.__hollowDocks.roadClearance());
+ console.log('Swept road clearance:',JSON.stringify(road));
+ assert.ok(road.checked>500);assert.equal(road.vehicles.length,4);assert.deepEqual(road.issues,[]);
  const industry=await page.evaluate(()=>window.__hollowDocks.industrialState());
  assert.equal(industry.buildings,6);assert.equal(industry.containers,7);assert.equal(industry.cranes,2);
  assert.ok(industry.instances>500);assert.ok(industry.batches<industry.instances);
@@ -29,6 +32,7 @@ try{
  assert.equal(await page.getByRole('button',{name:'Switch',exact:true}).count(),0);
  const trafficBefore=await page.evaluate(()=>window.__hollowDocks.trafficState().vehicles[0].x);
  await page.waitForFunction(x=>Math.abs(window.__hollowDocks.trafficState().vehicles[0].x-x)>.3,trafficBefore,{timeout:30000});
+ assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.roadClearance().issues),[]);
  await page.screenshot({path:'day-preview.png'});
  await page.getByRole('button',{name:'View settings',exact:true}).click();
  await page.getByRole('button',{name:'Night',exact:true}).click();
