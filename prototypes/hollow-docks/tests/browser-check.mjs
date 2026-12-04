@@ -14,6 +14,9 @@ try{
  await page.waitForFunction(()=>{const s=window.__hollowDocks.modelState();return s.failed>0||s.instances===20;},{},{timeout:60000});
  const models=await page.evaluate(()=>window.__hollowDocks.modelState());
  assert.equal(models.loaded,8);assert.equal(models.failed,0);assert.equal(models.instances,20);assert.ok(models.triangles>0);
+ const industry=await page.evaluate(()=>window.__hollowDocks.industrialState());
+ assert.equal(industry.buildings,6);assert.equal(industry.containers,7);assert.equal(industry.cranes,2);
+ assert.ok(industry.instances>500);assert.ok(industry.batches<industry.instances);
  await page.screenshot({path:'authored-models-preview.png'});
  assert.equal(await page.evaluate(()=>window.__hollowDocks.guideState().open),true);
  await page.getByRole('button',{name:'Meet your crew',exact:true}).click();
