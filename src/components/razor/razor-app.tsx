@@ -1,4 +1,4 @@
-import { t, useLanguage, LanguageSelector } from "@/lib/localization";
+import { t, tf, useLanguage, LanguageSelector } from "@/lib/localization";
 import { TREATMENT_COST } from "@/game/medical";
 import { EmpirePanel } from "./empire-panel";
 import { FightScreen } from "./fight-screen";
@@ -439,8 +439,8 @@ function PlayScreen() {
       <div className={`flex min-h-0 flex-1 flex-col ${shaking ? "shake" : ""}`} inert={backgroundLocked} aria-hidden={backgroundLocked || undefined} data-game-background>
       <header className="game-topbar">
         <div className="game-brand"><strong>RAZOR CITY</strong><span>WK {game.phase === "summary" || game.phase === "event" ? (game.report?.closedWeek ?? game.week) : game.week} · {game.difficulty.toUpperCase()}</span></div>
-        <button type="button" className="contacts-trigger" aria-label="Contacts and active deals" onClick={() => setContactsOpen(true)}>Deals {game.encounters?.deals.filter(d => d.status === "active").length || ""}</button>
-        <button type="button" className="game-icon game-sound" aria-label={muted ? "Unmute" : "Mute"} onClick={toggleMute}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
+        <button type="button" className="contacts-trigger" aria-label={t("Contacts and active deals")} onClick={() => setContactsOpen(true)}>{t("Deals")} {game.encounters?.deals.filter(d => d.status === "active").length || ""}</button>
+        <button type="button" className="game-icon game-sound" aria-label={t(muted ? "Unmute" : "Mute")} onClick={toggleMute}>{muted ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
         <button type="button" className="game-icon game-settings" aria-label={t("Game options")} onClick={() => setSettingsOpen(true)}>•••</button>
       </header>
       <div className="game-stats" aria-label="Empire stats">
@@ -460,7 +460,7 @@ function PlayScreen() {
       </nav>
       </div>
       <div className="contents" inert={forcedPopup || promptOpen || billingBusy}>
-      {inspectorOpen && selected && <Sheet title="REGION MANAGEMENT" onClose={() => setInspectorOpen(false)}><Inspector game={game} district={selected} preview={preview} playing={playing && !busy} onEmpire={()=>{setInspectorOpen(false);setEmpireOpen(true);}} /></Sheet>}
+      {inspectorOpen && selected && <Sheet title={t("REGION MANAGEMENT")} onClose={() => setInspectorOpen(false)}><Inspector game={game} district={selected} preview={preview} playing={playing && !busy} onEmpire={()=>{setInspectorOpen(false);setEmpireOpen(true);}} /></Sheet>}
       {settingsOpen && <Sheet title={t("GAME OPTIONS")} onClose={() => setSettingsOpen(false)}>
         <LanguageSelector />
         <p className="text-paper">{game.crew} · {game.boss}</p>
@@ -678,7 +678,7 @@ function Inspector({
             <div className="flex flex-wrap gap-1">
               <FocusChip
                 on={district.focus === "auto"}
-                label="Auto"
+                label={t("Auto")}
                 disabled={!playing}
                 onClick={() => commit(setFocus(game, district.id, "auto"))}
               />
@@ -824,7 +824,7 @@ function Inspector({
         </div>}
         <Action label="Hire muscle · $700" detail={`${freeM} free of ${game.crewCounts.muscle}`} disabled={!!noMove} kind="ghost" onClick={() => commit(recruit(game, "muscle"))} />
         <Action label="Hire dealer · $1,500" detail={`${freeD} free of ${game.crewCounts.dealers}`} disabled={!!noMove} kind="ghost" onClick={() => commit(recruit(game, "dealers"))} />
-        <Action label="Lay low" detail="Drop heat. Lose a scrap of respect." disabled={!!noMove || game.heat < 8} kind="ghost" onClick={() => commit(layLow(game))} />
+        <Action label={t("Lay low")} detail="Drop heat. Lose a scrap of respect." disabled={!!noMove || game.heat < 8} kind="ghost" onClick={() => commit(layLow(game))} />
         <Action label={`Bribe · ${money(bribeCost(game))}`} detail="A sergeant looks away." disabled={!!noMove} kind="ghost" onClick={() => commit(bribe(game))} />
       </div>
       {noMove ? <p className="mt-2 text-sm text-mute">{noMove}</p> : null}
@@ -849,7 +849,7 @@ function Action({
   return (
     <button type="button" disabled={disabled} onClick={onClick} className={`${cls} w-full text-left`}>
       <span className="block">{t(label)}</span>
-      <span className="mt-0.5 block text-xs font-normal opacity-80">{detail}</span>
+      <span className="mt-0.5 block text-xs font-normal opacity-80">{t(detail)}</span>
     </button>
   );
 }
@@ -893,7 +893,7 @@ function FocusChip({ on, label, disabled, onClick }: { on: boolean; label: strin
       onClick={onClick}
       className={`min-h-11 rounded-md border px-3 text-sm disabled:opacity-40 ${on ? "border-gold text-gold" : "border-line text-mute"}`}
     >
-      {label}
+      {t(label)}
     </button>
   );
 }
@@ -944,16 +944,16 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
     const current = useRazor.getState().game;
     if (!current || quantity < 1) return;
     const price = current.prices[id].wholesale;
-    if (window.confirm(`Buy ${quantity} ${PRODUCTS[id].name} for ${money(quantity * price)}?`)) commit(buy(current, id, quantity));
+    if (window.confirm(tf("Buy {quantity} {product} for {price}?", {quantity,product:PRODUCTS[id].name,price:money(quantity*price)}))) commit(buy(current, id, quantity));
   };
   return (
     <Sheet title={t("WHOLESALE")} onClose={() => { if (!adLock.current) setModal("none"); }}>
-      <button type="button" className="combat-opening" disabled={adBusy} onClick={onGear}>Black Market & Training · Level {levelOf(game)}</button>
-      <p className="mb-3 text-sm text-mute">{t("Available cash:")} <strong className="text-gold">{money(game.cash)}</strong>. Buying is free of moves. Prices drift every week. Stash storage has no unit cap; purchases are limited by cash.</p>
+      <button type="button" className="combat-opening" disabled={adBusy} onClick={onGear}>{t("Black Market & Training")} · {t("Level")} {levelOf(game)}</button>
+      <p className="mb-3 text-sm text-mute">{t("Available cash:")} <strong className="text-gold">{money(game.cash)}</strong>. {t("Buying is free of moves. Prices drift every week. Stash storage has no unit cap; purchases are limited by cash.")}</p>
       <button type="button" disabled={adBusy} className={`${btnGold} mb-3 w-full`} onClick={claimSponsorBonus}>
-        {adBusy ? "Loading sponsor…" : "Watch ad · get $1,000 bonus"}
+        {t(adBusy ? "Loading sponsor…" : "Watch ad · get $1,000 bonus")}
       </button>
-      {toast && <p role="status" className="mb-3 text-sm text-gold">{toast}</p>}
+      {toast && <p role="status" className="mb-3 text-sm text-gold">{t(toast)}</p>}
       <ul className="space-y-3">
         {(Object.keys(PRODUCTS) as ProductId[]).map((id) => {
           const p = PRODUCTS[id];
@@ -973,13 +973,13 @@ function MarketSheet({ game, onGear }: { game: GameState; onGear: () => void }) 
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 <button type="button" className={btnGhost} disabled={adBusy || afford < 5} onClick={() => confirmPurchase(id, 5)}>
-                  Buy 5
+                  {t("Buy 5")}
                 </button>
                 <button type="button" className={btnGhost} disabled={adBusy || afford < 10} onClick={() => confirmPurchase(id, 10)}>
-                  Buy 10
+                  {t("Buy 10")}
                 </button>
                 <button type="button" className={btnGold} disabled={adBusy || afford < 1} onClick={() => confirmPurchase(id, fillQty)}>
-                  Fill {fillQty} · {money(fillQty * price)}
+                  {t("Fill")} {fillQty} · {money(fillQty * price)}
                 </button>
               </div>
             </li>
@@ -999,9 +999,9 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
   const worth = netWorth(game);
   if (confirmBurn) return (
     <Sheet title={t("DELETE SAVED GAME?")} onClose={() => setConfirmBurn(false)}>
-      <p role="alert" className="text-paper">This removes the active save for {game.boss} · {game.crew}, week {game.week}, including {money(game.cash)}, inventory and all progress from the active slot. A local recovery snapshot is retained.</p>
-      <p className="mt-2 text-sm text-mute">To leave without deleting, cancel and use Save &amp; main menu instead.</p>
-      {toast && <p role="status" className="mt-2 text-blood">{toast}</p>}
+      <p role="alert" className="text-paper">{tf("This removes the active save for {boss} · {crew}, week {week}, including {cash}, inventory and all progress from the active slot. A local recovery snapshot is retained.",{boss:game.boss,crew:game.crew,week:game.week,cash:money(game.cash)})}</p>
+      <p className="mt-2 text-sm text-mute">{t("To leave without deleting, cancel and use Save & main menu instead.")}</p>
+      {toast && <p role="status" className="mt-2 text-blood">{t(toast)}</p>}
       <div className="mt-5 grid grid-cols-2 gap-3">
         <button type="button" className={btnGold} onClick={() => setConfirmBurn(false)}>{t("Keep my save")}</button>
         <button type="button" className={btnDanger} onClick={() => abandon(true)}>{t("Remove active save")}</button>
@@ -1054,7 +1054,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
         {game.log.slice(0, 18).map((line) => (
           <li key={line.id} className={`text-sm ${toneClass(line.tone)}`}>
             <span className="text-mute">W{line.week} </span>
-            {line.text}
+            {t(line.text)}
           </li>
         ))}
       </ul>
@@ -1077,13 +1077,13 @@ function EventSheet() {
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/80 p-3 sm:items-center">
       <article className="w-full max-w-lg rounded-xl border border-gold bg-panel p-4">
         <p className="text-xs tracking-widest text-gold">{t("THE CITY ASKS")}</p>
-        <h2 className="mt-1 font-display text-3xl leading-none">{ev.title}</h2>
-        <p className="mt-3 text-sm text-paper">{ev.body}</p>
+        <h2 className="mt-1 font-display text-3xl leading-none">{t(ev.title)}</h2>
+        <p className="mt-3 text-sm text-paper">{t(ev.body)}</p>
         <div className="mt-4 space-y-2">
           {ev.options.map((opt) => (
             <button key={opt.id} type="button" className={`${btnGhost} w-full text-left`} onClick={() => choose(opt.id)}>
-              <span className="block">{opt.label}</span>
-              <span className="mt-0.5 block text-xs font-normal text-mute">{opt.detail}</span>
+              <span className="block">{t(opt.label)}</span>
+              <span className="mt-0.5 block text-xs font-normal text-mute">{t(opt.detail)}</span>
             </button>
           ))}
         </div>
@@ -1102,18 +1102,18 @@ function SummarySheet() {
   const inventoryAfter = report.inventoryAfter ?? game.stash;
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink p-3 sm:items-center">
-      <article role="dialog" aria-modal="true" aria-label={`Week ${report.closedWeek} results`} className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel">
+      <article role="dialog" aria-modal="true" aria-label={tf("Week {week} results",{week:report.closedWeek})} className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <div className="overflow-y-auto p-4">
-          <p className="text-xs tracking-widest text-gold">WEEK {report.closedWeek} CLOSED</p>
+          <p className="text-xs tracking-widest text-gold">{tf("WEEK {week} CLOSED",{week:report.closedWeek})}</p>
           <h2 className="mt-1 font-display text-3xl leading-none">{t("The books")}</h2>
-          <p className="mt-1 text-sm text-mute">Week {report.closedWeek} results · Week {game.week} begins when you continue.</p>
+          <p className="mt-1 text-sm text-mute">{tf("Week {closed} results · Week {next} begins when you continue.",{closed:report.closedWeek,next:game.week})}</p>
           <p className="mt-3 text-xs text-mute">{t("Net cash change at close")}</p>
           <p className={`mt-3 font-display text-2xl ${delta >= 0 ? "text-gold" : "text-blood"}`}>
             {delta >= 0 ? "+" : ""}
             {money(delta)}
           </p>
-          <p className="text-sm text-mute">Ending cash: {money(report.cashAfter)} · Corner sales: {money(sales)}</p>
-          <p className="text-sm text-mute">Heat: {report.heatBefore} → {report.heatAfter}</p>
+          <p className="text-sm text-mute">{t("Ending cash:")} {money(report.cashAfter)} · {t("Corner sales:")} {money(sales)}</p>
+          <p className="text-sm text-mute">{t("Heat:")} {report.heatBefore} → {report.heatAfter}</p>
           <h3 className="mt-4 font-display text-lg text-paper">{t("Inventory changes")}</h3>
           {!report.inventoryBefore && <p className="text-xs text-mute">Opening inventory was not recorded in this older save.</p>}
           <div className="mt-2 space-y-1 rounded-md border border-line p-2">
@@ -1129,7 +1129,7 @@ function SummarySheet() {
           <ul className="mt-3 space-y-1">
             {report.lines.map((line) => (
               <li key={line.id} className={`text-sm ${toneClass(line.tone)}`}>
-                {line.text}
+                {t(line.text)}
               </li>
             ))}
           </ul>
@@ -1142,7 +1142,7 @@ function SummarySheet() {
             nextWeek();
             if (useRazor.getState().game?.phase === "play" && game.week > 1 && game.week % 3 === 0) void showInterstitial();
           }}>
-            Continue · begin week {game.week}
+            {tf("Continue · begin week {week}",{week:game.week})}
           </button>
         </div>
       </article>
@@ -1158,9 +1158,9 @@ function EndingSheet() {
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/85 p-3 sm:items-center">
       <article className="w-full max-w-lg rounded-xl border border-gold bg-panel p-4">
-        <p className="text-xs tracking-widest text-gold">{won ? "THE CITY KNEELS" : "THE BOOK CLOSES"}</p>
-        <h2 className="mt-1 font-display text-4xl leading-none">{won ? game.crew : "Finished"}</h2>
-        <p className="mt-3 text-base text-paper">{game.ending}</p>
+        <p className="text-xs tracking-widest text-gold">{t(won ? "THE CITY KNEELS" : "THE BOOK CLOSES")}</p>
+        <h2 className="mt-1 font-display text-4xl leading-none">{won ? game.crew : t("Finished")}</h2>
+        <p className="mt-3 text-base text-paper">{t(game.ending ?? "")}</p>
         <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
           <div>
             <dt className="text-mute">{t("Weeks")}</dt>
@@ -1183,13 +1183,13 @@ function EndingSheet() {
           <ul className="mt-3 max-h-40 space-y-1 overflow-y-auto">
             {game.report.lines.slice(0, 8).map((line) => (
               <li key={line.id} className={`text-sm ${toneClass(line.tone)}`}>
-                {line.text}
+                {t(line.text)}
               </li>
             ))}
           </ul>
         ) : null}
         <button type="button" className={`${btnGold} mt-4 w-full font-display text-lg tracking-wide`} onClick={pauseGame}>
-          Return to main menu
+          {t("Return to main menu")}
         </button>
       </article>
     </div>
