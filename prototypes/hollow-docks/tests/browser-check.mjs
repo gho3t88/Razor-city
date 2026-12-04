@@ -38,6 +38,18 @@ try{
  await page.screenshot({path:'rain-preview.png'});
  await page.getByRole('button',{name:'Clear',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.weatherState().rainVisible),false);
+ await page.getByRole('button',{name:'Combat demo',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().round),1);
+ await page.getByRole('button',{name:'Rival 1 · 100 HP',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().units[0].ammo),3);
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().units[0].ap),1);
+ await page.getByRole('button',{name:'Reload',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().units[0].ammo),4);
+ await page.screenshot({path:'combat-preview.png'});
+ await page.getByRole('button',{name:'End turn',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().round),2);
+ await page.getByRole('button',{name:'Exit encounter',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState()),null);
  await page.setViewportSize({width:393,height:760});
  await page.getByRole('button',{name:'Reset view'}).click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
