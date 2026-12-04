@@ -213,11 +213,11 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
         {selected.owner !== "player" && <div className="city-attack-row">
           <label>{t("Soldiers")} <select aria-label="Attack soldiers" value={send} disabled={busy || !free} onChange={e => setSoldiers(Number(e.target.value))}>{free ? Array.from({ length: free }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>) : <option value={0}>0</option>}</select></label>
           <button type="button" className={`${control} border-blood text-blood`} disabled={busy || game.phase !== "play" || !free || game.ap < 1 || !adjacentToPlayer(game, selected.id)} onClick={() => { orderAttack(selected.id, send); setStops([]); setPlanning(false); }}>{t("Attack · 1 move")}</button>
-          <span>{adjacentToPlayer(game, selected.id) ? hitOutlook(game, selected.id, send) : "Border required"}</span>
+          <span>{t(adjacentToPlayer(game, selected.id) ? hitOutlook(game, selected.id, send) : "Border required")}</span>
         </div>}
         <div className={`city-readout ${toast ? "city-error" : ""}`} role="status" aria-live="polite">
           <span className={`city-live-dot ${fighting ? "battle" : ""}`} />
-          <span>{toast ?? (order ? `${fighting ? "Fighting in" : "Moving to"} ${target?.name} · ${Math.max(0, Math.ceil((order.endsAt - now) / 1000))}s` : map.report ?? "Tap a region. Travel scouts; attacks capture.")}</span>
+          <span>{t(toast ?? (order ? `${fighting ? "Fighting in" : "Moving to"} ${target?.name} · ${Math.max(0, Math.ceil((order.endsAt - now) / 1000))}s` : map.report ?? "Tap a region. Travel scouts; attacks capture."))}</span>
         </div>
       </div>
     </div>
