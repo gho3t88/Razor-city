@@ -34,3 +34,6 @@ Standalone three-versus-three combat demo: turn-based action points, range, heal
 
 ## Checkpoint 05: Headquarters interior
 Enter and exit a separate furnished cutaway warehouse interior, with planning table, storage shelves, office and lounge. Crew can visit each station and return to their previous street positions. Interior actions are visual only and do not modify campaign records, stock or funds. Weather, inspection and combat are disabled inside; no free indoor pathfinding yet. Browser checks cover every station and restoration of outdoor state.
+
+## Checkpoint 06: Ambient traffic
+Four vehicles circulate on two fixed curb lanes. Traffic stops and hides during combat or headquarters visits; exploration restores it. Existing pedestrians continue their ambient patrol. Browser checks verify movement and mode isolation. This is decorative traffic, not a simulated transport economy or obstacle-aware street system. Vehicles recycle at the lane ends. Next: gameplay integration and mobile packaging.
