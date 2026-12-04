@@ -9,4 +9,4 @@ test('victory locks subsequent actions and preserves report',()=>{const s=newEnc
 test('enemy victory ends turn cleanly',()=>{const s=newEncounter();s.units[0].hp=1;s.units[1].hp=0;s.units[2].hp=0;assert.equal(endRound(s,()=>0),true);assert.equal(s.result,'Defeat');assert.equal(report(s).crewStanding,0);});
 
 test('recruited roster determines deployment size without named characters',()=>{for(const n of [1,4,7,12,40]){const s=newEncounter(n);const crew=s.units.filter(u=>u.team==='crew');assert.equal(crew.length,Math.min(n,12));assert.ok(crew.every(u=>u.name.startsWith('Soldier ')));}});
-test('squad command applies to available soldiers and respects action points',()=>{const s=newEncounter(4);assert.ok(squadMove(s,0,4)>0);assert.ok(squadFire(s,4,()=>0)>0);assert.equal(squadFire(s,5,()=>0),0);assert.equal(squadReload(s),0);});
+test('squad command applies to available soldiers and respects action points',()=>{const s=newEncounter(4);assert.ok(squadMove(s,0,4)>0);assert.ok(squadFire(s,4,()=>.99)>0);assert.equal(squadFire(s,5,()=>0),0);assert.equal(squadReload(s),0);});
