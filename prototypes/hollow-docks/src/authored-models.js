@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-export const modelStatus={loaded:0,failed:0,total:6,instances:0,triangles:0};
+export const modelStatus={loaded:0,failed:0,total:8,instances:0,triangles:0};
 const loader=new GLTFLoader(),cache=new Map();
+const binaryModels=new Set(['sedan90','minivan90']);
 function load(id){
- if(!cache.has(id))cache.set(id,loader.loadAsync(import.meta.env.BASE_URL+'art/models/'+id+'/model.gltf').then(g=>{
+ if(!cache.has(id))cache.set(id,loader.loadAsync(import.meta.env.BASE_URL+'art/models/'+id+(binaryModels.has(id)?'/model.glb':'/model.gltf')).then(g=>{
   g.scene.updateMatrixWorld(true);
   const bounds=new T.Box3().setFromObject(g.scene),size=bounds.getSize(new T.Vector3());
   if(bounds.isEmpty()||![size.x,size.y,size.z].every(Number.isFinite)||Math.max(size.x,size.y,size.z)<=0)throw Error('Invalid model bounds: '+id);
