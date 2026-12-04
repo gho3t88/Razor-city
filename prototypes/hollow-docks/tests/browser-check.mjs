@@ -12,7 +12,8 @@ try{
  await page.getByRole('button',{name:'Jax',exact:true}).click();
  assert.equal(await page.locator('#selection').textContent(),'Jax');
  const before=await page.evaluate(()=>window.__hollowDocks.crewPosition(1));
- await page.evaluate(()=>window.__hollowDocks.move(1,2,4));
+ const target=await page.evaluate(()=>window.__hollowDocks.screenPoint(5,-3));
+ await page.mouse.click(target.x,target.y);
  await page.waitForFunction(b=>Math.abs(window.__hollowDocks.crewPosition(1).x-b.x)>.4,before,{timeout:30000});
  await page.screenshot({path:'day-preview.png'});
  await page.getByRole('button',{name:'Night',exact:true}).click();
