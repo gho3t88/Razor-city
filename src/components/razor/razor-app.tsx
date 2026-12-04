@@ -373,7 +373,7 @@ function PlayScreen() {
     };
     window.addEventListener("keydown", onKeyDown, true);
     let alive = true;
-    let removeNative: (() => {t("Promise")}<void>) | undefined;
+    let removeNative: (() => Promise<void>) | undefined;
     if (Capacitor.isNativePlatform()) {
       void App.addListener("backButton", back).then(handle => {
         if (alive) removeNative = () => handle.remove();
