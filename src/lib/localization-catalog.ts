@@ -6738,19 +6738,6 @@ export const rows: readonly (readonly string[])[] = [
     "攻击 · 1 次行动"
   ],
   [
-    "Promise",
-    "Promesa",
-    "Promessa",
-    "Versprechen",
-    "Promesse",
-    "Söz",
-    "Обещание",
-    "Janji",
-    "約束",
-    "약속",
-    "承诺"
-  ],
-  [
     "Injured soldiers cannot fight. Treat them before the next week or they may die.",
     "Los heridos no pueden luchar. Trátalos antes de la próxima semana o podrían morir.",
     "Feridos não podem lutar. Trate-os antes da próxima semana ou podem morrer.",
@@ -9087,7 +9074,7 @@ export function translateMessage(language: Language, message: string): string {
   const match=template.pattern.exec(message);
   if(!match)continue;
   const values:Record<string,string>={};
-  template.fields.forEach((field,i)=>{values[field]=field==="relation"?translate(language,match[i+1]):match[i+1];});
+  template.fields.forEach((field,i)=>{const value=match[i+1]; values[field]=field==="loss"?translateMessage(language,value):["relation","event","business","role","product"].includes(field)?(lookup.has(value)?translate(language,value):lookup.has(value.charAt(0).toUpperCase()+value.slice(1))?translate(language,value.charAt(0).toUpperCase()+value.slice(1)):value):value;});
   return formatTranslation(language,template.key,values);
  }
  return message;
