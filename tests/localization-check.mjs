@@ -26,6 +26,12 @@ try {
    await selector.selectOption(code);
    assert.equal(await page.locator("html").getAttribute("lang"),code==="zh"?"zh-Hans":code);
    assert.ok(await selector.isVisible());
+   for (const viewport of [{width:320,height:568},{width:393,height:760},{width:852,height:393}]) {
+     await page.setViewportSize(viewport);
+     assert.ok(await selector.isVisible(),code+" language control");
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,code+" horizontal overflow");
+   }
+   await page.setViewportSize({width:390,height:844});
  }
  await selector.selectOption("ja");
  await page.reload();
