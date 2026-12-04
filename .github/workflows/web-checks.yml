@@ -16,6 +16,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - run: node tests/localization-ui-audit.mjs
       - run: npx playwright install --with-deps chromium
       - run: node tests/localization-check.mjs
       - run: node tests/layout-check.mjs
