@@ -27,6 +27,7 @@ try{
  await page.mouse.click(target.x,target.y);
  await page.waitForFunction(b=>Math.abs(window.__hollowDocks.crewPosition(1).x-b.x)>.4,before,{timeout:30000});
  await page.screenshot({path:'day-preview.png'});
+ await page.getByRole('button',{name:'View settings',exact:true}).click();
  await page.getByRole('button',{name:'Inspect crew',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.inspectState().inspecting),true);
  assert.ok(await page.evaluate(()=>window.__hollowDocks.inspectState().distance<8));
@@ -49,6 +50,7 @@ try{
  await page.screenshot({path:'rain-preview.png'});
  await page.getByRole('button',{name:'Clear',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.weatherState().rainVisible),false);
+ await page.getByRole('button',{name:'View settings',exact:true}).click();
  await page.getByRole('button',{name:'Combat demo',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().round),1);
  await page.waitForFunction(()=>!window.__hollowDocks.trafficState().running);
@@ -95,9 +97,17 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.crewPosition(0)),outside);
  await page.waitForFunction(()=>window.__hollowDocks.trafficState().running);
  await page.setViewportSize({width:393,height:760});
+ await page.getByRole('button',{name:'View settings',exact:true}).click();
  await page.getByRole('button',{name:'Reset view'}).click();
+ await page.getByRole('button',{name:'View settings',exact:true}).click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.ok(await page.evaluate(()=>window.__hollowDocks.streetState().count>100));
+ assert.equal(await page.locator('#view-settings').isVisible(),false);
  await page.screenshot({path:'mobile-preview.png'});
+ await page.getByRole('button',{name:'Open objective',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),true);
+ assert.ok(await page.evaluate(()=>window.__hollowDocks.interiorState().station));
+ await page.getByRole('button',{name:'Exit HQ',exact:true}).click();
  const saved=await page.evaluate(()=>window.__hollowDocks.campaignState());
  await page.reload();await page.waitForFunction(()=>window.__hollowDocks?.sceneReady,{},{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.campaignState()),saved);
