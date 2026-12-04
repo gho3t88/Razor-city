@@ -28,3 +28,6 @@ Added batched waterfront rails, drainage and roof details, warm window materials
 
 ## Checkpoint 03: Articulated crew
 Switch, Jax and Mina now have distinct procedural body proportions, clothing, facial features and hairstyles, articulated shoulders, elbows, knees and ankles, and blended walking and idle poses. Inspect crew mode follows the chosen character and permits close orbit/zoom; street orders are disabled during inspection to avoid accidental movement. Added profile and inspection assertions plus character preview screenshots. These are original procedural models, not sculpted photorealistic or motion-captured assets; combat and Android performance still require work.
+
+## Checkpoint 04: Tactical encounter
+Standalone three-versus-three combat demo: turn-based action points, range, health, ammunition, reloads, cover modifiers, enemy attacks, tracer effects and results summary. Exit restores exploration positions. Rival models reuse civilian assets. Movement during combat currently snaps to the destination; enemy AI attacks/reloads rather than pathfinding; cover is a proximity modifier, not line-of-sight simulation. No campaign integration or persistent casualties. Full combat animation and pathfinding remain future work.
