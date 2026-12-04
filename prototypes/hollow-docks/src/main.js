@@ -7,6 +7,8 @@ import {createCharacter,poseCharacter} from './characters.js';
 import {createCombatView} from './combat-view.js';
 import {createInterior} from './interior.js';
 import {createTraffic} from './traffic.js';
+import {ROAD,lampSlots,parkingSlots} from './road-layout.js';
+import {checkRoad} from './road-clearance.js';
 import {createCampaignView} from './campaign.js';
 import {createGuide} from './guide.js';
 import {createStreetDetails} from './street-details.js';
@@ -55,6 +57,8 @@ function cube(parent,w,h,d,x,y,z,m,cast=true){const key=[w,h,d].join('/');if(!ge
 function mesh(parent,geometry,m,x,y,z){const o=new T.Mesh(geometry,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function rounded(parent,w,h,d,x,y,z,m,r=.08){const key='rounded/'+[w,h,d,r].join('/');if(!geometries.has(key))geometries.set(key,new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2,h/2,d/2)));return mesh(parent,geometries.get(key),m,x,y,z);}
 const group=(x,y,z,parent=scene)=>{const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;};
+const obstacles=[];
+function obstacle(root,name){obstacles.push({root,name});return root;}
 const steel=mat(0x505b60,.62,.42),dark=mat(0x262b2d),trim=mat(0x858078),glass=mat(0x263e4c,.23,.32),yellow=mat(0xb99b4a),wood=mat(0x776044);
 const lit=new T.MeshStandardMaterial({color:0x9a8565,emissive:0xffb86b,emissiveIntensity:.2,roughness:.48});
 const ground=cube(scene,80,.4,56,0,-.24,5,road,false);
@@ -62,11 +66,12 @@ cube(scene,80,.7,24,0,-.68,-35,waterMat,false);
 cube(scene,79,.38,4.5,0,.07,-21,concrete);
 cube(scene,80,.8,.4,0,-.1,-23.1,trim);
 for(let i=-37;i<=37;i+=5){cube(scene,.6,.7,.6,i,.34,-22.3,steel);}
-for(const z of [-15,15]){cube(scene,72,.20,3,0,.1,z,concrete);cube(scene,72,.12,.23,0,.13,z>0?13.6:-13.6,trim);}
+for(const z of [-15,16]){cube(scene,72,.20,3,0,.1,z,concrete);cube(scene,72,.12,.23,0,.13,z>0?14.6:-13.6,trim);}
+for(const {x,z} of parkingSlots){for(const dx of [-2.65,2.65])cube(scene,.075,.018,2.35,x+dx,.025,z,yellow,false);cube(scene,5.3,.018,.075,x,.025,z+1.18,yellow,false);}
 for(let x=-35;x<36;x+=5){cube(scene,2.6,.018,.095,x,.016,0,yellow,false);}
 for(let i=0;i<28;i++){let x=rand()*33-16.5,z=rand()*23-11.5;cube(scene,.32+rand()*.8,.012,.06,x,.013,z,dark,false);}
 function warehouse(x,z,w,d,h,label){
- const g=group(x,0,z);cube(g,w,h,d,0,h/2,0,brick);
+ const g=obstacle(group(x,0,z),label);cube(g,w,h,d,0,h/2,0,brick);
  const rise=Math.min(1.25,d*.12),slope=Math.atan2(rise,d/2),length=Math.hypot(d/2+.25,rise);
  for(const side of [-1,1]){const panel=cube(g,w+.5,.16,length,0,h+rise/2,side*d/4,roof);panel.rotation.x=side*slope;}
  const gable=new T.Shape();gable.moveTo(-d/2,0);gable.lineTo(d/2,0);gable.lineTo(0,rise);gable.closePath();
@@ -86,21 +91,21 @@ function warehouse(x,z,w,d,h,label){
  detailWarehouse(g,w,d,h,rise,label);
  return g;
 }
-warehouse(-25,-4,12,15,6.5,'HOLLOW FREIGHT');
-warehouse(25,-4,12,15,7.3,'DOCK 04');
+warehouse(-25,-4,12,10,6.5,'HOLLOW FREIGHT');
+warehouse(25,-4,12,10,7.3,'DOCK 04');
 warehouse(-10,-18,12,5,5.4,'CUSTOMS');
 warehouse(12,-18,12,5,4.9,'WAREHOUSE 7');
 warehouse(-24,18,13,5,5.7,'REPAIR SHOP');
 warehouse(24,18,13,5,5.5,'PORT AUTHORITY');
-function container(x,z,rotation,color,y=0){const g=group(x,y,z);g.rotation.y=rotation;const m=mat(color,.72,.25);cube(g,5.8,2.5,2.4,0,1.25,0,m);for(let i=-2.7;i<2.8;i+=.36){for(const side of [-1,1])cube(g,.07,2.3,.055,i,1.25,side*1.23,m);}for(const side of [-1,1]){cube(g,.08,2.25,2.25,side*2.93,1.25,0,m);cube(g,.09,2.2,.055,side*3,1.25,0,dark);}detailContainer(g);return g;}
+function container(x,z,rotation,color,y=0){const g=obstacle(group(x,y,z),'shipping container');g.rotation.y=rotation;const m=mat(color,.72,.25);cube(g,5.8,2.5,2.4,0,1.25,0,m);for(let i=-2.7;i<2.8;i+=.36){for(const side of [-1,1])cube(g,.07,2.3,.055,i,1.25,side*1.23,m);}for(const side of [-1,1]){cube(g,.08,2.25,2.25,side*2.93,1.25,0,m);cube(g,.09,2.2,.055,side*3,1.25,0,dark);}detailContainer(g);return g;}
 for(const [x,z,r,c,y] of [[-22,-14,0,0x7b4739,0],[-22,-14,0,0x526961,2.53],[22,-14,0,0x435d72,0],[22,-14,0,0xa08043,2.53],[-7,17,0,0x66736c,0],[7,17,0,0x864c39,0],[-7,21,0,0x48616a,0]])container(x,z,r,c,y);
-function crane(x,z){const g=group(x,0,z);buildGantry(g);}
+function crane(x,z){const g=obstacle(group(x,0,z),'gantry crane');buildGantry(g);}
 crane(-29,-21);crane(30,-21);
-function pallet(x,z){const g=group(x,0,z);for(let i=0;i<5;i++)cube(g,.24,.10,1.2,-.48+i*.24,.23,0,wood);for(let i=-1;i<=1;i++)cube(g,1.2,.16,.17,0,.08,i*.4,wood);cube(g,.78,.66,.78,0,.62,0,mat(0x927754));}
-for(let i=0;i<12;i++)pallet(i<6?-18.8:18.8,-10+(i%6)*3.6);
-function lamp(x,z){const g=group(x,0,z);mesh(g,new T.CylinderGeometry(.06,.1,5.1,8),steel,0,2.55,0);cube(g,1.1,.13,.16,.48,5.05,0,steel);cube(g,.45,.15,.24,.9,4.96,0,lit);if(Math.abs(x)<=8)placeModel('street_lamp_02',g,{height:5.1,angle:z<0?Math.PI:0,replace:[...g.children]});}
-for(let x=-32;x<=32;x+=8){lamp(x,-13.6);lamp(x,13.6);}
-const lamps=[];for(const [x,z] of [[-12,-13.5],[12,-13.5],[-12,13.5],[12,13.5]]){const p=new T.PointLight(0xffb36c,0,17,1.8);p.position.set(x,4.7,z);scene.add(p);lamps.push(p);}
+function pallet(x,z){const g=obstacle(group(x,0,z),'loading pallet');for(let i=0;i<5;i++)cube(g,.24,.10,1.2,-.48+i*.24,.23,0,wood);for(let i=-1;i<=1;i++)cube(g,1.2,.16,.17,0,.08,i*.4,wood);cube(g,.78,.66,.78,0,.62,0,mat(0x927754));}
+for(let i=0;i<12;i++)pallet(i<6?-18.8:18.8,-7.5+(i%6)*3);
+function lamp(x,z){const g=obstacle(group(x,.20,z),'street lamp');mesh(g,new T.CylinderGeometry(.06,.1,5.1,8),steel,0,2.55,0);cube(g,1.1,.13,.16,.48,5.05,0,steel);cube(g,.45,.15,.24,.9,4.96,0,lit);if(Math.abs(x)<=8)placeModel('street_lamp_02',g,{height:5.1,angle:z<0?Math.PI:0,replace:[...g.children]});}
+for(const {x,z} of lampSlots)lamp(x,z);
+const lamps=[];for(const [x,z] of [[-12,-13.9],[12,-13.9],[-12,15.2],[12,15.2]]){const p=new T.PointLight(0xffb36c,0,17,1.8);p.position.set(x,4.7,z);scene.add(p);lamps.push(p);}
 function vehicle(x,z,color,truck=false,modelId=null){const g=group(x,.04,z);g.rotation.y=Math.PI/2;const m=mat(color,.44,.32);rounded(g,1.85,.70,4.1,0,.65,0,m,.23);
  const cabinZ=truck?1.0:0,cabinLength=truck?1.5:2.0;
  // Taper the cabin toward the roof for a sloping windshield and side windows.
@@ -116,12 +121,13 @@ function vehicle(x,z,color,truck=false,modelId=null){const g=group(x,.04,z);g.ro
  if(truck)cube(g,1.86,1.5,2.4,0,1.36,-.95,trim);
  for(let side of [-1,1])for(let z of [-1.25,1.25]){const w=mesh(g,new T.CylinderGeometry(.38,.38,.24,12),dark,side*.89,.38,z);w.rotation.z=Math.PI/2;const rim=mesh(g,new T.CylinderGeometry(.19,.19,.25,10),steel,side*.89,.38,z);rim.rotation.z=Math.PI/2;}
  for(const side of [-1,1]){cube(g,.37,.18,.08,side*.62,.74,2.08,lit);cube(g,.34,.16,.08,side*.62,.75,-2.08,mat(0x923c35));}
- if(modelId)placeModel(modelId,g,{length:modelId==='minivan90'?4.7:4.4,replace:[...g.children]});
+ if(modelId)placeModel(modelId,g,{length:modelId==='minivan90'?4.7:4.4,vehicle:true,replace:[...g.children]});
  return g;}
-vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37,false,'sedan90');const parked=vehicle(-10,-14.2,0x4e5d65);placeModel('covered_car',parked,{length:4.4,replace:[...parked.children]});
-const detailProps=group(0,0,0);for(const [x,z] of [[-17,15.3],[17,-15.3]])placeModel('fire_hydrant',detailProps,{x,z,height:.84});for(const [x,z] of [[-20,5],[20,-7]])placeModel('metal_trash_can',detailProps,{x,z,height:1.1});
+obstacle(vehicle(parkingSlots[0].x,ROAD.parkZ,0x283e42,true),'parked truck');obstacle(vehicle(parkingSlots[2].x,ROAD.parkZ,0x573f37,false,'sedan90'),'parked sedan');const parked=obstacle(vehicle(parkingSlots[1].x,ROAD.parkZ,0x4e5d65),'covered parked car');placeModel('covered_car',parked,{length:4.4,vehicle:true,replace:[...parked.children]});
+const detailProps=obstacle(group(0,0,0),'hydrants and bins');for(const [x,z] of [[-17,15.3],[17,-15.3]])placeModel('fire_hydrant',detailProps,{x,z,height:.84});for(const [x,z] of [[-20,5],[20,-7]])placeModel('metal_trash_can',detailProps,{x,z,height:1.1});
 const traffic=createTraffic({scene,makeVehicle:vehicle});
 const streetDetails=createStreetDetails(scene);
+obstacle(scene.getObjectByName('Industrial streetscape'),'street furniture');
 const people=[];
 let combat=null,interior=null;
 function civilian(x,z,index){const root=group(x,0,z);const rig=createCharacter(root,index,false);const p={root,rig,target:null,phase:rand()*6.28,patrolTime:3+rand()*5};people.push(p);}
@@ -174,4 +180,4 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  else poseCharacter(p.rig,p.phase,false,dt,now/1000);}
  traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt,now/1000);atmosphere.update(dt);controls.update();objectives.refresh();updatePin();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},modelState:()=>({...modelStatus}),industrialState:industrialStats,streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open()}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,sceneReady:true};
+window.__hollowDocks={screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},modelState:()=>({...modelStatus}),industrialState:industrialStats,streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open()}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,roadClearance:()=>checkRoad(obstacles,traffic.cars()),interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,sceneReady:true};
