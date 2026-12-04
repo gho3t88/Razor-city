@@ -22,9 +22,20 @@ for(const id of assets){
    if(!item.uri||item.uri.startsWith('data:'))continue;
    const url=new URL(item.uri,source),ext=url.pathname.split('.').pop().toLowerCase();
    if(!['bin','jpg','jpeg','png','webp'].includes(ext))throw Error('Unexpected model resource type: '+ext);
-   const name=type+'-'+i+'.'+ext,bytes=await download(url);
+   const name=type+'-'+i+'.'+ext;
+   // Poly Haven's glTF package uses a local textures/ folder, while the CDN
+   // hosts the texture files separately under Models/jpg or Models/png.
+   const candidates=[url];
+   if(type==='image'){
+    const basename=url.pathname.split('/').pop();
+    candidates.push(new URL('https://dl.polyhaven.org/file/ph-assets/Models/'+(ext==='jpeg'?'jpg':ext)+'/1k/'+id+'/'+basename));
+    candidates.push(new URL('https://dl.polyhaven.org/file/ph-assets/Textures/'+(ext==='jpeg'?'jpg':ext)+'/1k/'+id+'/'+basename));
+   }
+   let bytes,actualURL;
+   for(const candidate of candidates){try{bytes=await download(candidate);actualURL=candidate;break;}catch(e){console.warn(String(e));}}
+   if(!bytes)throw Error('Missing model dependency '+id+'/'+item.uri);
    await writeFile(new URL(name,dir),bytes);
-   files.push({name,source:url.href,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+   files.push({name,source:actualURL.href,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
    item.uri=name;
   }
  }
