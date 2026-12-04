@@ -50,6 +50,18 @@ try{
  assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState().round),2);
  await page.getByRole('button',{name:'Exit encounter',exact:true}).click();
  assert.equal(await page.evaluate(()=>window.__hollowDocks.combatState()),null);
+ const outside=await page.evaluate(()=>window.__hollowDocks.crewPosition(0));
+ await page.getByRole('button',{name:'Enter HQ',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),true);
+ assert.equal(await page.getByRole('button',{name:'Combat demo',exact:true}).isDisabled(),true);
+ for(const [name,id] of [['Planning table','planning'],['Storage','storage'],['Office','office'],['Crew lounge','lounge']]){
+   await page.getByRole('button',{name,exact:true}).click();
+   assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().station),id);
+ }
+ await page.screenshot({path:'headquarters-preview.png'});
+ await page.getByRole('button',{name:'Exit HQ',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().active),false);
+ assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.crewPosition(0)),outside);
  await page.setViewportSize({width:393,height:760});
  await page.getByRole('button',{name:'Reset view'}).click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
