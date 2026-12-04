@@ -1,3 +1,4 @@
+import { t } from "@/lib/localization";
 import { PRODUCT_IDS, PRODUCTS } from "@/game/content";
 import { regionMarket } from "@/game/region-economy";
 import { cityMapOf } from "@/game/city-map";
@@ -23,7 +24,7 @@ export function InventoryPanel({ game, close, openMarket }: { game: GameState; c
   const location = game.districts.find(d => d.id === cityMapOf(game).locationId)?.name ?? "Current region";
   return <div className="inventory-backdrop" onClick={close}>
     <section role="dialog" aria-modal="true" aria-label="Your inventory" className="inventory-dialog" onClick={e => e.stopPropagation()}>
-      <header className="inventory-header"><div><small>YOUR EMPIRE</small><h2>Inventory</h2></div><button type="button" aria-label="Close inventory" onClick={close}>✕</button></header>
+      <header className="inventory-header"><div><small>YOUR EMPIRE</small><h2>{t("Inventory")}</h2></div><button type="button" aria-label="Close inventory" onClick={close}>✕</button></header>
       <div className="inventory-content">
         <div className="inventory-totals"><div><small>ON HAND</small><strong>{totalUnits.toLocaleString("en-US")} units</strong></div><div><small>ESTIMATED VALUE</small><strong>{money(estimated)}</strong></div></div>
         <p className="inventory-explain">Estimated using current sell prices in {location}. Actual proceeds depend on local demand and future prices. Cash on hand: {money(game.cash)}.</p>
