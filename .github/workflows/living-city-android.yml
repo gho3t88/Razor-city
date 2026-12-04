@@ -60,3 +60,5 @@ jobs:
           name: Razor-City-2.0-Preview-APK
           path: prototypes/hollow-docks/Razor-City-2.0-Preview.apk
           if-no-files-found: error
+
+# Preview 0.5: retry after correcting model texture dependency paths.
