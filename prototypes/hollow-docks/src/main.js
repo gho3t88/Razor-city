@@ -6,6 +6,7 @@ import {createAtmosphere} from './atmosphere.js';
 import {createCharacter,poseCharacter} from './characters.js';
 import {createCombatView} from './combat-view.js';
 import {createInterior} from './interior.js';
+import {createTraffic} from './traffic.js';
 
 const $=id=>document.getElementById(id);
 let renderer;
@@ -87,6 +88,7 @@ function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math
  for(const side of [-1,1]){cube(g,.37,.18,.08,side*.62,.74,2.08,lit);cube(g,.34,.16,.08,side*.62,.75,-2.08,mat(0x923c35));}
  return g;}
 vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37);vehicle(-10,-14.2,0x4e5d65);
+const traffic=createTraffic({scene,makeVehicle:vehicle});
 const people=[];const hits=[];let selected=0;
 const crewNames=['Switch','Jax','Mina'];
 let inspecting=false,combat=null,interior=null;
@@ -138,6 +140,6 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;poseCharacter(p.rig,p.phase,true,dt,now/1000);if(next.done){p.target=null;if(p.crew&&p.index===selected){marker.visible=false;$('status').textContent=p.name+' arrived.';}}}
  else{poseCharacter(p.rig,p.phase,false,dt,now/1000);}}
  if(inspecting){const next=people[selected].root.position.clone().add(new T.Vector3(0,1,0));const delta=next.clone().sub(focusTarget);camera.position.add(delta);controls.target.add(delta);focusTarget.copy(next);}
- combat.update(dt);atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
+ traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt);atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
