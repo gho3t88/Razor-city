@@ -40,3 +40,6 @@ Four vehicles circulate on two fixed curb lanes. Traffic stops and hides during 
 
 ## Checkpoint 07: Original campaign engine integration
 The 3D HQ now uses the original game's createGame, region market, recruiting, stationing, territory upgrade, medical, week closing and choice/report functions. No duplicate economy rules. Experimental campaign saves are stored under a separate key; production saves and billing are never touched. Browser checks exercise purchases, sales, recruiting, upgrades and reload persistence. This is an English-only experimental UI; full localization, connecting the demo encounter to campaign outcomes, real campaign travel and Android packaging remain incomplete.
+
+## Checkpoint 08: First device feedback
+Switch introduces the boss role and HQ stations through a first-launch briefing; the guide can be reopened. Squad selection is collapsed outside combat by default, and exploration movement requires explicit squad mode. Vehicles have rounded bodywork, sloped windows and trim, roofs have pitched profiles, and ground textures have cracks and stains. These are incremental improvements to procedural assets, not final art. Further quality requires a licensed authored environment/character asset pipeline and physical device profiling.
