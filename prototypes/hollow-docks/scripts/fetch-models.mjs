@@ -45,4 +45,27 @@ for(const id of assets){
  await writeFile(record,JSON.stringify(entry,null,2));manifest.push(entry);
  console.log('Bundled '+id+' ('+files.reduce((a,f)=>a+f.bytes,0)+' bytes)');
 }
+// Public-domain vehicle meshes, with all textures embedded in the GLB.
+const vehicles=[
+ ['sedan90','1990s-family-sedan','9d427c92b969bace14d6a8feaa822a13d56051478535ccf874cef4186a0c63f4'],
+ ['minivan90','1990s-minivan','4ec63afd0831f2f2ed65b74b0bc8330a47564b020a3c85cb00cc7fc95ceb8ace']
+];
+for(const [id,slug,hash] of vehicles){
+ const dir=new URL(id+'/',root);await mkdir(dir,{recursive:true});
+ const source='https://cdn.mint.gg/owned-artifacts/'+hash;
+ const path=new URL('model.glb',dir);
+ let bytes;
+ try{bytes=await readFile(path);}catch{
+  const res=await fetch(source,{signal:AbortSignal.timeout(90000)});
+  if(!res.ok)throw Error('Vehicle download failed: '+id+' '+res.status);
+  bytes=Buffer.from(await res.arrayBuffer());
+ }
+ if(bytes.length<20||bytes.length>8*1024*1024||bytes.toString('ascii',0,4)!=='glTF'||bytes.readUInt32LE(4)!==2||bytes.readUInt32LE(8)!==bytes.length)throw Error('Invalid vehicle GLB '+id);
+ const jsonLength=bytes.readUInt32LE(12);
+ const doc=JSON.parse(bytes.toString('utf8',20,20+jsonLength));
+ if(!doc.meshes?.length||doc.buffers?.some(b=>b.uri)||doc.images?.some(i=>i.uri))throw Error('Vehicle must be self-contained '+id);
+ await writeFile(path,bytes);
+ manifest.push({id,license:'CC0-1.0',assetPage:'https://mint.gg/free-3d-models/'+slug,files:[{name:'model.glb',source,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}]});
+ console.log('Bundled '+id+' ('+bytes.length+' bytes)');
+}
 await writeFile(new URL('manifest.json',root),JSON.stringify(manifest,null,2));
