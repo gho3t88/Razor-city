@@ -7,6 +7,7 @@ import {createCharacter,poseCharacter} from './characters.js';
 import {createCombatView} from './combat-view.js';
 import {createInterior} from './interior.js';
 import {createTraffic} from './traffic.js';
+import {createCampaignView} from './campaign.js';
 
 const $=id=>document.getElementById(id);
 let renderer;
@@ -131,7 +132,8 @@ function setInspect(value){
 $('inspect').onclick=()=>{if(!combat?.active())setInspect(!inspecting);};
 $('reset').onclick=()=>interior?.active()?interior.reset():setInspect(false);
 combat=createCombatView({scene,people,select:choose,selected:()=>selected,status:message=>{$('status').textContent=message;},resetCamera:()=>{setInspect(false);marker.visible=false;}});
-interior=createInterior({scene,camera,controls,people,status:message=>{$('status').textContent=message;},selected:()=>selected,resetCamera:()=>{setInspect(false);marker.visible=false;},canEnter:()=>!combat.active()});
+const campaign=createCampaignView({canAct:()=>!!interior?.active()&&!combat.active()});
+interior=createInterior({scene,camera,controls,people,status:message=>{$('status').textContent=message;},selected:()=>selected,resetCamera:()=>{setInspect(false);marker.visible=false;},canEnter:()=>!combat.active(),onStation:id=>campaign.open(id),onExit:()=>campaign.close()});
 function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
 let last=performance.now(),frames=0,elapsed=0;
@@ -142,4 +144,4 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  if(inspecting){const next=people[selected].root.position.clone().add(new T.Vector3(0,1,0));const delta=next.clone().sub(focusTarget);camera.position.add(delta);controls.target.add(delta);focusTarget.copy(next);}
  traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt);atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
