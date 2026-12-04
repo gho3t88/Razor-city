@@ -487,7 +487,7 @@ function PlayScreen() {
         <FightScreen game={game}/>
         <ContactPopup game={game} />
       </div>
-      {billingBusy && <div className="training-recovery" role="status"><p>{toast || "Saving training. Please wait…"}</p></div>}
+      {billingBusy && <div className="training-recovery" role="status"><p>{t(toast || "Saving training. Please wait…")}</p></div>}
       {game.phase === "event" && game.pending ? <EventSheet /> : null}
       {game.phase === "summary" && game.report ? <SummarySheet /> : null}
       {game.phase === "won" || game.phase === "lost" ? <EndingSheet /> : null}
@@ -619,11 +619,11 @@ function Inspector({
       <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
         <div>
           <dt className="text-xs text-mute">{t("Purse")}</dt>
-          <dd className="text-paper">{wealthWord(district.wealth)}</dd>
+          <dd className="text-paper">{t(wealthWord(district.wealth))}</dd>
         </div>
         <div>
           <dt className="text-xs text-mute">{t("Cops")}</dt>
-          <dd className="text-paper">{heatWord(district.heatMod)}</dd>
+          <dd className="text-paper">{t(heatWord(district.heatMod))}</dd>
         </div>
         <div>
           <dt className="text-xs text-mute">{t("Defense")}</dt>
@@ -767,7 +767,7 @@ function Inspector({
             {gang.name} · {gang.boss}
           </p>
           <p className="text-sm text-mute">
-            {relationWord(gang.relation, gang.truceWeeks)} · {gang.muscle} muscle
+            {t(relationWord(gang.relation, gang.truceWeeks))} · {gang.muscle} muscle
             {gang.truceWeeks > 0 ? ` · truce ${gang.truceWeeks}w` : ""}
           </p>
           <div className="flex items-center gap-2">
@@ -789,7 +789,7 @@ function Inspector({
             >
               <Plus className="size-4" />
             </button>
-            <span className="text-sm text-mute">{hitOutlook(game, district.id, Math.min(send, Math.max(1, freeM)))}</span>
+            <span className="text-sm text-mute">{t(hitOutlook(game, district.id, Math.min(send, Math.max(1, freeM))))}</span>
           </div>
           <Action
             label={armed === "hit" ? "Confirm the hit" : "Hit the block"}
@@ -1042,7 +1042,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
                 </p>
                 <p className="text-sm text-mute">{g.boss}</p>
                 <p className="text-sm text-paper">
-                  {relationWord(g.relation, g.truceWeeks)} · {g.muscle} muscle · {held} block{held === 1 ? "" : "s"}
+                  {t(relationWord(g.relation, g.truceWeeks))} · {g.muscle} muscle · {held} block{held === 1 ? "" : "s"}
                 </p>
               </div>
             </li>
