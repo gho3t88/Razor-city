@@ -9,6 +9,7 @@ import {createInterior} from './interior.js';
 import {createTraffic} from './traffic.js';
 import {createCampaignView} from './campaign.js';
 import {createGuide} from './guide.js';
+import {applyPhotographicMaterials,pbrStatus} from './materials.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const $=id=>document.getElementById(id);
@@ -45,6 +46,7 @@ function tex(kind,repeatX=1,repeatY=1){
 }
 const surface=(kind,x,y,roughness=.8,metalness=0)=>new T.MeshStandardMaterial({map:tex(kind,x,y),roughness,metalness});
 const brick=surface('brick',4,2),roof=surface('roof',6,3),road=surface('asphalt',10,8,.68),concrete=surface('concrete',6,4),waterMat=surface('water',10,7,.29,.38);
+applyPhotographicMaterials({brick,roof,asphalt:road,concrete},renderer);
 function cube(parent,w,h,d,x,y,z,m,cast=true){const key=[w,h,d].join('/');if(!geometries.has(key))geometries.set(key,new T.BoxGeometry(w,h,d));const o=new T.Mesh(geometries.get(key),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
 function mesh(parent,geometry,m,x,y,z){const o=new T.Mesh(geometry,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function rounded(parent,w,h,d,x,y,z,m,r=.08){const key='rounded/'+[w,h,d,r].join('/');if(!geometries.has(key))geometries.set(key,new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2,h/2,d/2)));return mesh(parent,geometries.get(key),m,x,y,z);}
@@ -172,4 +174,4 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  if(inspecting){const next=people[selected].root.position.clone().add(new T.Vector3(0,1,0));const delta=next.clone().sub(focusTarget);camera.position.add(delta);controls.target.add(delta);focusTarget.copy(next);}
  traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt);atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},guideState:()=>({open:guide.open(),squadOpen}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open(),squadOpen}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
