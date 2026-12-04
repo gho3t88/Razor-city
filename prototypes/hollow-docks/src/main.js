@@ -9,6 +9,8 @@ import {createInterior} from './interior.js';
 import {createTraffic} from './traffic.js';
 import {createCampaignView} from './campaign.js';
 import {createGuide} from './guide.js';
+import {createStreetDetails} from './street-details.js';
+import {createObjectives} from './objectives.js';
 import {applyPhotographicMaterials,pbrStatus} from './materials.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -113,6 +115,7 @@ function vehicle(x,z,color,truck=false){const g=group(x,.04,z);g.rotation.y=Math
  return g;}
 vehicle(-10,14.2,0x283e42,true);vehicle(10,14.2,0x573f37);vehicle(-10,-14.2,0x4e5d65);
 const traffic=createTraffic({scene,makeVehicle:vehicle});
+const streetDetails=createStreetDetails(scene);
 const people=[];const hits=[];let selected=0;
 const crewNames=['Switch','Jax','Mina'];
 let inspecting=false,combat=null,interior=null;
@@ -126,7 +129,7 @@ person('Switch',-2,3,0);person('Jax',0,4,1);person('Mina',2,3,2);
 for(let i=0;i<7;i++)person('Pedestrian '+i,-15+rand()*30,-10+rand()*20,i+3,false);
 let squadOpen=false;
 function setSquad(open){squadOpen=open;$('crew').hidden=!open;$('squad').setAttribute('aria-expanded',String(open));$('squad').textContent=open?'Hide squad':'Squad controls';choose(selected);}
-function choose(i){if(combat?.active()&&combat.snapshot().units[i].hp<=0)return;selected=i;if(inspecting)focusCrew();for(const p of people)p.ring.visible=p.crew&&p.index===i;for(const b of $('crew').children)b.setAttribute('aria-pressed',String(Number(b.dataset.index)===i));$('selection').textContent=squadOpen?crewNames[i]:'Boss operations';$('status').textContent=squadOpen?'Selected '+crewNames[i]+'. Tap the street to move.':'You are in command. Visit headquarters to manage your operation.';combat?.render();if(interior?.active())$('status').textContent='Inside headquarters. Choose a station.';}
+function choose(i){if(combat?.active()&&combat.snapshot().units[i].hp<=0)return;selected=i;if(inspecting)focusCrew();for(const p of people)p.ring.visible=squadOpen&&p.crew&&p.index===i;for(const b of $('crew').children)b.setAttribute('aria-pressed',String(Number(b.dataset.index)===i));$('selection').textContent=squadOpen?crewNames[i]:'Boss operations';$('status').textContent=squadOpen?'Selected '+crewNames[i]+'. Tap the street to move.':'You are in command. Visit headquarters to manage your operation.';combat?.render();if(interior?.active())$('status').textContent='Inside headquarters. Choose a station.';}
 crewNames.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.dataset.index=i;b.onclick=()=>choose(i);$('crew').append(b);});choose(0);
 const marker=mesh(scene,new T.RingGeometry(.48,.56,32),new T.MeshBasicMaterial({color:0x90e2b6,side:T.DoubleSide,transparent:true,opacity:.9}),0,.025,0);marker.rotation.x=-Math.PI/2;marker.visible=false;marker.castShadow=false;
 const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0);
@@ -161,7 +164,17 @@ const campaign=createCampaignView({canAct:()=>!!interior?.active()&&!combat.acti
 interior=createInterior({scene,camera,controls,people,status:message=>{$('status').textContent=message;},selected:()=>selected,resetCamera:()=>{setInspect(false);marker.visible=false;},canEnter:()=>!combat.active(),onStation:id=>campaign.open(id),onExit:()=>campaign.close()});
 $('squad').onclick=()=>{if(!combat.active())setSquad(!squadOpen);};
 $('combat').addEventListener('click',()=>setSquad(combat.active()));
-$('hq-shortcut').onclick=()=>{if(!combat.active()&&!interior.active())$('interior').click();else if(interior.active())$('status').textContent='Choose an HQ station below.';};
+const openHQ=()=>{if(!combat.active()&&!interior.active())$('interior').click();};
+$('hq-pin').onclick=openHQ;
+const objectives=createObjectives({campaign,interior,combat,openHQ});
+$('settings-toggle').onclick=()=>{const panel=$('view-settings');panel.hidden=!panel.hidden;$('settings-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
+const hqAnchor=new T.Vector3(-25,7.8,-4),projected=new T.Vector3();
+function updatePin(){
+ const pin=$('hq-pin');if(combat.active()||interior.active()||inspecting){pin.hidden=true;return;}
+ projected.copy(hqAnchor).project(camera);const x=(projected.x+1)*renderer.domElement.clientWidth/2,y=(1-projected.y)*renderer.domElement.clientHeight/2;
+ pin.hidden=projected.z>1||projected.z< -1||x<95||x>renderer.domElement.clientWidth-95||y<100||y>renderer.domElement.clientHeight-100;
+ if(!pin.hidden){pin.style.left=x+'px';pin.style.top=y+'px';}
+}
 const guide=createGuide({enterHQ:()=>{if(!combat.active()&&!interior.active())$('interior').click();}});
 setSquad(false);
 function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();}
@@ -172,6 +185,6 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;poseCharacter(p.rig,p.phase,true,dt,now/1000);if(next.done){p.target=null;if(p.crew&&p.index===selected){marker.visible=false;$('status').textContent=p.name+' arrived.';}}}
  else{poseCharacter(p.rig,p.phase,false,dt,now/1000);}}
  if(inspecting){const next=people[selected].root.position.clone().add(new T.Vector3(0,1,0));const delta=next.clone().sub(focusTarget);camera.position.add(delta);controls.target.add(delta);focusTarget.copy(next);}
- traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt);atmosphere.update(dt);controls.update();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
+ traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt);atmosphere.update(dt);controls.update();objectives.refresh();updatePin();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open(),squadOpen}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
+window.__hollowDocks={crewPosition:i=>({x:people[i].root.position.x,z:people[i].root.position.z}),screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open(),squadOpen}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,inspectState:()=>({inspecting,selected,distance:camera.position.distanceTo(controls.target)}),crewProfile:i=>({...people[i].rig.profile}),sceneReady:true};
