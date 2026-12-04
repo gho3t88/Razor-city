@@ -2,7 +2,7 @@ import { t } from "@/lib/localization";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CHARACTERS, character, type CharacterId, type Deal } from "@/game/encounters";
 import { PRODUCTS } from "@/game/content";
-import { money } from "@/game/logic";
+import { localizedMoney as money } from "@/lib/localization";
 import { useRazor } from "@/game/store";
 import type { GameState } from "@/game/types";
 
@@ -49,7 +49,7 @@ export function ContactsPanel({ game, close }: { game: GameState; close: () => v
     <p className="contact-kicker">ACTIVE DEALS · {active.length}/3</p>
     <p className="contact-muted">Buyers call at random while you play. Every completed order earns an extra $10,000. Deadlines use game weeks, not real time.</p>
     {active.length ? active.map(d => <DealCard key={d.id} game={game} deal={d} />) : <div className="contact-empty">No active orders. Keep building your empire—your phone will ring.</div>}
-    <h3 className="contact-kicker">THE NEIGHBORHOOD</h3>
+    <h3 className="contact-kicker">{t("THE NEIGHBORHOOD")}</h3>
     <div className="contact-roster">{CHARACTERS.map(c => <div key={c.id} className="contact-roster-card"><CharacterPortrait id={c.id} /><div><strong>{c.name}</strong><p>{c.role}</p></div></div>)}</div>
     {deals.some(d => d.status !== "active" && d.status !== "offered") && <details className="contact-history"><summary>Deal history · {game.encounters?.completed ?? 0} completed</summary>{[...deals].reverse().filter(d => d.status !== "active" && d.status !== "offered").slice(0, 8).map(d => <DealCard key={d.id} game={game} deal={d} />)}</details>}
   </ContactDialog>;
@@ -62,7 +62,7 @@ export function ContactPopup({ game }: { game: GameState }) {
     const deal = game.encounters?.deals.find(d => d.id === pending.dealId);
     if (!deal || deal.status !== "offered") return null;
     const c = character(deal.buyer);
-    return <ContactDialog title="INCOMING CALL"><div className="incoming-person"><CharacterPortrait id={c.id} large /><div><p className="contact-kicker">BULK BUYER</p><h3>{c.name}</h3><p>{c.role}</p></div></div><blockquote>“{c.line}”</blockquote><DealCard game={game} deal={deal} /><p className="contact-fine">No deposit or penalty for declining. Accepted orders are tracked in Contacts & Deals.</p></ContactDialog>;
+    return <ContactDialog title="INCOMING CALL"><div className="incoming-person"><CharacterPortrait id={c.id} large /><div><p className="contact-kicker">{t("BULK BUYER")}</p><h3>{c.name}</h3><p>{c.role}</p></div></div><blockquote>“{c.line}”</blockquote><DealCard game={game} deal={deal} /><p className="contact-fine">No deposit or penalty for declining. Accepted orders are tracked in Contacts & Deals.</p></ContactDialog>;
   }
   const talk = pending.talk;
   return <ContactDialog title="CREW CONVERSATION"><p className="contact-kicker">WEEK {game.week} · INSIDE YOUR CREW</p><h3 className="talk-heading">{talk.title}</h3><div className="talk-lines">{talk.lines.map((line, i) => <div key={i} className="talk-line"><CharacterPortrait id={line.speaker} /><div><strong style={{ color: character(line.speaker).color }}>{character(line.speaker).name}</strong><p>{line.text}</p></div></div>)}</div><div className="talk-choices">{talk.choices.map(choice => <button type="button" key={choice.id} disabled={game.cash < choice.cash} onClick={() => reply(choice.id)}><strong>{choice.label}</strong><span>{choice.detail}</span></button>)}</div></ContactDialog>;
