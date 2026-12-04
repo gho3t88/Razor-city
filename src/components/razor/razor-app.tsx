@@ -373,7 +373,7 @@ function PlayScreen() {
     };
     window.addEventListener("keydown", onKeyDown, true);
     let alive = true;
-    let removeNative: (() => Promise<void>) | undefined;
+    let removeNative: (() => {t("Promise")}<void>) | undefined;
     if (Capacitor.isNativePlatform()) {
       void App.addListener("backButton", back).then(handle => {
         if (alive) removeNative = () => handle.remove();
@@ -818,7 +818,7 @@ function Inspector({
       <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3">
         {(game.wounded?.count ?? 0) > 0 && <div className="col-span-2 rounded border border-line p-3">
           <p className="font-semibold text-paper">Field hospital · {game.wounded!.count} wounded</p>
-          <p className="text-sm text-mute">Injured soldiers cannot fight. Treat them before the next week or they may die.</p>
+          <p className="text-sm text-mute">{t("Injured soldiers cannot fight. Treat them before the next week or they may die.")}</p>
           <button type="button" className={btnGhost} disabled={!!noMove || game.cash < TREATMENT_COST} onClick={() => useRazor.getState().treatWounded(1)}>Treat one · {money(TREATMENT_COST)}</button>
           <button type="button" className={btnGhost} disabled={!!noMove || game.cash < game.wounded!.count * TREATMENT_COST} onClick={() => useRazor.getState().treatWounded(game.wounded!.count)}>Treat all · {money(game.wounded!.count * TREATMENT_COST)}</button>
         </div>}
@@ -1010,7 +1010,7 @@ function LedgerSheet({ game,onEmpire }: { game: GameState;onEmpire:()=>void }) {
   );
   return (
     <Sheet title={t("LEDGER")} onClose={() => setModal("none")}>
-      <button type="button" className="combat-opening" onClick={onEmpire}>Businesses, Crew & Rival Threats</button>
+      <button type="button" className="combat-opening" onClick={onEmpire}>{t("Businesses, Crew & Rival Threats")}</button>
       <div className="mb-4 grid grid-cols-3 gap-2 text-sm">
         <div className="rounded-md bg-ink p-2">
           <p className="text-xs text-mute">{t("Blocks")}</p>
@@ -1115,7 +1115,7 @@ function SummarySheet() {
           <p className="text-sm text-mute">{t("Ending cash:")} {money(report.cashAfter)} · {t("Corner sales:")} {money(sales)}</p>
           <p className="text-sm text-mute">{t("Heat:")} {report.heatBefore} → {report.heatAfter}</p>
           <h3 className="mt-4 font-display text-lg text-paper">{t("Inventory changes")}</h3>
-          {!report.inventoryBefore && <p className="text-xs text-mute">Opening inventory was not recorded in this older save.</p>}
+          {!report.inventoryBefore && <p className="text-xs text-mute">{t("Opening inventory was not recorded in this older save.")}</p>}
           <div className="mt-2 space-y-1 rounded-md border border-line p-2">
             {(Object.keys(PRODUCTS) as ProductId[]).map(id => {
               const before = report.inventoryBefore?.[id];
