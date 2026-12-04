@@ -1,3 +1,4 @@
+import { t, tf } from "@/lib/localization";
 import { regionEvent } from "@/game/world-events";
 import { combatOf, levelOf, weaponOf } from "@/game/combat";
 import { regionMarket } from "@/game/region-economy";
@@ -48,7 +49,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
   const fighting = !!order && (order.kind === "attack" || order.kind === "ambush") && now >= order.arrivesAt;
   const free = freeMuscle(game);
   const send = Math.min(soldiers, free);
-  const owner = selected.owner === "player" ? "YOUR TERRITORY" : selected.owner === "neutral" ? "OPEN TERRITORY" : game.gangs[selected.owner].name.toUpperCase();
+  const owner = selected.owner === "player" ? t("YOUR TERRITORY") : selected.owner === "neutral" ? t("OPEN TERRITORY") : game.gangs[selected.owner].name.toUpperCase();
   const target = order ? game.districts.find(d => d.id === order.route[order.route.length - 1]) : null;
 
   useEffect(() => {
@@ -93,19 +94,19 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
   return (
     <div className="city-shell">
       <div className="city-heading">
-        <span className="city-eyebrow">CITY OPERATIONS</span>
-        <button type="button" className={`${control} city-gear-button`} onClick={onGear} aria-label="Black market and training">Gear · L{levelOf(game)}</button>
-        <details ref={factions} className="city-key"><summary>Factions</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? "You" : id === "neutral" ? "Open" : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>Close factions</button></div></details>
+        <span className="city-eyebrow">{t("CITY OPERATIONS")}</span>
+        <button type="button" className={`${control} city-gear-button`} onClick={onGear} aria-label={t("Black market and training")}>{t("Gear")} · L{levelOf(game)}</button>
+        <details ref={factions} className="city-key"><summary>{t("Factions")}</summary><div>{Object.entries(colors).map(([id, color]) => <span key={id}><i style={{ background: color }} />{id === "player" ? t("You") : id === "neutral" ? t("Open") : game.gangs[id as keyof typeof game.gangs].name}</span>)}<button type="button" className={control} onClick={() => { if (factions.current) factions.current.open = false; }}>{t("Close factions")}</button></div></details>
         <button type="button" className={control} aria-pressed={zoom} onClick={() => {
           setZoom(!zoom);
           if (!zoom) requestAnimationFrame(() => {
             const el = scroll.current;
             if (el) { const p = districtPoint(selected); el.scrollTo({ left: p.x / 660 * 900 - el.clientWidth / 2, top: p.y / 620 * 845 - el.clientHeight / 2 }); }
           });
-        }}>{zoom ? "Fit city" : "Zoom +"}</button>
-        {onSwitch && <button type="button" className={`${control} city-switch`} onClick={onSwitch} aria-label={switchHasTip ? "Switch has a tip" : "Switch"}><img src="/characters/switch.webp" alt="" /><span>Switch{switchHasTip ? " · !" : ""}</span></button>}
+        }}>{t(zoom ? "Fit city" : "Zoom +")}</button>
+        {onSwitch && <button type="button" className={`${control} city-switch`} onClick={onSwitch} aria-label={switchHasTip ? t("Switch has a tip") : "Switch"}><img src="/characters/switch.webp" alt="" /><span>{"Switch"}{switchHasTip ? " · !" : ""}</span></button>}
       </div>
-      <div ref={scroll} className="city-scroll" tabIndex={zoom ? 0 : undefined} aria-label="City map; pinch or use zoom button, then drag to explore streets"
+      <div ref={scroll} className="city-scroll" tabIndex={zoom ? 0 : undefined} aria-label={t("City map; pinch or use zoom button, then drag to explore streets")}
         onTouchStart={e => { if (e.touches.length === 2) pinch.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }}
         onTouchMove={e => {
           if (e.touches.length !== 2 || pinch.current === null) return;
@@ -115,7 +116,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
         }}
         onTouchEnd={e => { if (e.touches.length < 2) pinch.current = null; }}
         onTouchCancel={() => { pinch.current = null; }}>
-        <svg className={`city-svg ${zoom ? "city-zoom" : ""}`} viewBox="0 0 660 620" aria-label="Razor City district map">
+        <svg className={`city-svg ${zoom ? "city-zoom" : ""}`} viewBox="0 0 660 620" aria-label={t("Razor City district map")}>
           <defs>
             <pattern id="water-lines" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6h12" stroke="#36748a" strokeWidth="1" /></pattern>
             <pattern id="city-grain" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M1 2h1m6 6h1" stroke="#98aaa0" strokeOpacity=".07" /></pattern>
@@ -132,7 +133,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
             const on = d.id === selected.id;
             const color = colors[d.owner];
             return (
-              <g key={d.id} className="city-region" role="button" tabIndex={0} aria-label={`${d.name}, ${d.owner === "neutral" ? "open" : d.owner === "player" ? "yours" : game.gangs[d.owner].name}`} aria-pressed={on} onClick={() => choose(d.id)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(d.id); } }}>
+              <g key={d.id} className="city-region" role="button" tabIndex={0} aria-label={`${d.name}, ${d.owner === "neutral" ? t("Open").toLocaleLowerCase() : d.owner === "player" ? t("yours") : game.gangs[d.owner].name}`} aria-pressed={on} onClick={() => choose(d.id)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(d.id); } }}>
                 <polygon points={polygon} fill={districtTones[index]} fillOpacity={on ? ".56" : ".32"} stroke={on ? "#ffe1a2" : color} strokeOpacity={on ? 1 : .75} strokeWidth={on ? 2.5 : 1.4} strokeDasharray={on ? "7 4" : d.owner === "neutral" ? "3 6" : undefined} />
                 {Array.from({ length: 10 }, (_, b) => {
                   const side = b < 5 ? -1 : 1;
@@ -179,7 +180,7 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
             })}
             {[0, 1, 2].map(i => <rect key={i} className={`city-car city-car-${i}`} x="0" y={122 + i * 173} width="9" height="4" rx="1" fill={i === 1 ? "#d1b583" : "#668d9c"} />)}
             {fighting ? (
-              <g transform={`translate(${point.x},${point.y})`} aria-label="Street battle in progress">
+              <g transform={`translate(${point.x},${point.y})`} aria-label={t("Street battle in progress")}>
                 <circle r="45" className="city-battle-ring" />
                 {Array.from({ length: 6 }, (_, i) => {
                   const left = i < 3;
@@ -187,36 +188,36 @@ export function CityMap({ game, onManage, onTrade, onGear, onSwitch, switchHasTi
                     <g className={`city-soldier soldier-${i}`}><ellipse rx="5" ry="3" cy="4" fill="#060c10" /><path d="M-2 2l-2 5m5-5l2 5" stroke={left ? "#d4af64" : "#ee816f"} strokeWidth="2" /><rect x="-4" y="-4" width="8" height="8" rx="2" fill={left ? "#d4af64" : "#ee816f"} /><circle cy="-6" r="3" fill="#d7c2a3" /><path d="M2-2h9" stroke="#d6dcd6" strokeWidth="2" /><path className="city-gunfire" d="M13-2h10m-8-3l5 6" stroke="#ffe4a0" strokeWidth="1.5" /></g>
                   </g>;
                 })}
-                <text textAnchor="middle" y="-47" fill="#ffab8f" fontSize="11" fontWeight="700">STREET BATTLE</text>
+                <text textAnchor="middle" y="-47" fill="#ffab8f" fontSize="11" fontWeight="700">{t("STREET BATTLE")}</text>
               </g>
             ) : <g transform={`translate(${point.x},${point.y})`}>
               <circle r="21" className="city-crew-halo" />
               <path d="M0-16L14-8V7L0 17-14 7V-8Z" fill="#111b20" stroke="#e0b15a" strokeWidth="2" />
               <path d="M-7-5L0 5 7-5M0 5v5" fill="none" stroke="#f3d291" strokeWidth="2.5" />
-              <text textAnchor="middle" y="32" fill="#f3d291" fontSize="10" fontWeight="700">YOUR CREW</text>
+              <text textAnchor="middle" y="32" fill="#f3d291" fontSize="10" fontWeight="700">{t("YOUR CREW")}</text>
             </g>}
           </g>
         </svg>
       </div>
       <div className="city-orders">
-        <div className="city-selection"><div><p className="city-eyebrow" style={{ color: colors[selected.owner] }}>{owner}</p><h3>{selected.name}</h3></div><span>{busy ? "ORDER ACTIVE" : `DEF ${selected.defense}`}</span></div>
-        {regionEvent(game,selected.id)&&<p className="city-event-strip">{regionEvent(game,selected.id)!.name} · Local market & travel effects</p>}
-        <div className="city-market-note"><span>{localMarket.eventProduct ? `${PRODUCTS[localMarket.eventProduct].name} ${localMarket.event === "surge" ? "▲ PRICE SPIKE" : "▼ PRICE DROP"}` : "LOCAL PRICES & DEMAND"}</span><span>Dust ${localMarket.products.dust.sell}/unit</span></div>
+        <div className="city-selection"><div><p className="city-eyebrow" style={{ color: colors[selected.owner] }}>{owner}</p><h3>{selected.name}</h3></div><span>{busy ? t("ORDER ACTIVE") : `${t("Defense")} ${selected.defense}`}</span></div>
+        {regionEvent(game,selected.id)&&<p className="city-event-strip">{t(regionEvent(game,selected.id)!.name)} · {t("Local market & travel effects")}</p>}
+        <div className="city-market-note"><span>{localMarket.eventProduct ? `${PRODUCTS[localMarket.eventProduct].name} ${localMarket.event === "surge" ? `▲ ${t("PRICE SPIKE")}` : `▼ ${t("PRICE DROP")}`}`  : t("LOCAL PRICES & DEMAND")}</span><span>{PRODUCTS.dust.name} ${localMarket.products.dust.sell}/{t("unit")}</span></div>
         <div className="city-action-row">
-          <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2 || (!stops.length && selected.id === map.locationId)} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>{!stops.length && selected.id === map.locationId ? "Already here" : `Travel ${stops.length ? "route" : "here"}`}</button>
-          <button type="button" className={control} aria-pressed={planning} disabled={busy || game.phase !== "play"} onClick={() => { setPlanning(!planning); setStops([]); }}>{planning ? "Cancel route" : "Waypoints"}</button>
-          <button type="button" className={control} onClick={onTrade}>Trade</button>
-          <button type="button" className={control} onClick={onManage}>Manage</button>
+          <button type="button" className={`${control} bg-gold text-ink font-semibold`} disabled={busy || game.phase !== "play" || route.length < 2 || (!stops.length && selected.id === map.locationId)} onClick={() => { travel(stops.length ? stops : [selected.id]); setStops([]); setPlanning(false); }}>{t(!stops.length && selected.id === map.locationId ? "Already here" : stops.length ? "Travel route" : "Travel here")}</button>
+          <button type="button" className={control} aria-pressed={planning} disabled={busy || game.phase !== "play"} onClick={() => { setPlanning(!planning); setStops([]); }}>{t(planning ? "Cancel route" : "Waypoints")}</button>
+          <button type="button" className={control} onClick={onTrade}>{t("Trade")}</button>
+          <button type="button" className={control} onClick={onManage}>{t("Manage")}</button>
         </div>
-        {planning && <div className="city-plan-row"><span>Tap stops in order ({stops.length}/6)</span>{stops.length > 0 && <button type="button" onClick={() => setStops(stops.slice(0, -1))}>Undo</button>}</div>}
+        {planning && <div className="city-plan-row"><span>{t("Tap stops in order")} ({stops.length}/6)</span>{stops.length > 0 && <button type="button" onClick={() => setStops(stops.slice(0, -1))}>{t("Undo")}</button>}</div>}
         {selected.owner !== "player" && <div className="city-attack-row">
-          <label>Soldiers <select aria-label="Attack soldiers" value={send} disabled={busy || !free} onChange={e => setSoldiers(Number(e.target.value))}>{free ? Array.from({ length: free }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>) : <option value={0}>0</option>}</select></label>
-          <button type="button" className={`${control} border-blood text-blood`} disabled={busy || game.phase !== "play" || !free || game.ap < 1 || !adjacentToPlayer(game, selected.id)} onClick={() => { orderAttack(selected.id, send); setStops([]); setPlanning(false); }}>Attack · 1 move</button>
-          <span>{adjacentToPlayer(game, selected.id) ? hitOutlook(game, selected.id, send) : "Border required"}</span>
+          <label>{t("Soldiers")} <select aria-label={t("Attack soldiers")} value={send} disabled={busy || !free} onChange={e => setSoldiers(Number(e.target.value))}>{free ? Array.from({ length: free }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>) : <option value={0}>0</option>}</select></label>
+          <button type="button" className={`${control} border-blood text-blood`} disabled={busy || game.phase !== "play" || !free || game.ap < 1 || !adjacentToPlayer(game, selected.id)} onClick={() => { orderAttack(selected.id, send); setStops([]); setPlanning(false); }}>{t("Attack · 1 move")}</button>
+          <span>{t(adjacentToPlayer(game, selected.id) ? hitOutlook(game, selected.id, send) : "Border required")}</span>
         </div>}
         <div className={`city-readout ${toast ? "city-error" : ""}`} role="status" aria-live="polite">
           <span className={`city-live-dot ${fighting ? "battle" : ""}`} />
-          <span>{toast ?? (order ? `${fighting ? "Fighting in" : "Moving to"} ${target?.name} · ${Math.max(0, Math.ceil((order.endsAt - now) / 1000))}s` : map.report ?? "Tap a region. Travel scouts; attacks capture.")}</span>
+          <span>{t(toast ?? (order ? tf(fighting ? "Fighting in {district} · {seconds}s" : "Moving to {district} · {seconds}s",{district:target?.name ?? "",seconds:Math.max(0,Math.ceil((order.endsAt-now)/1000))}) : map.report ?? "Tap a region. Travel scouts; attacks capture."))}</span>
         </div>
       </div>
     </div>
