@@ -1,0 +1,32 @@
+name: Hollow Docks 3D prototype
+on:
+  push:
+    branches: [prototype/2.0-living-city]
+    paths: ['prototypes/hollow-docks/**', '.github/workflows/hollow-docks-prototype.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototypes/hollow-docks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hollow-docks-preview
+          path: |
+            prototypes/hollow-docks/dist/
+            prototypes/hollow-docks/*-preview.png
+          if-no-files-found: warn
