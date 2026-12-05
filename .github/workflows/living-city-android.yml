@@ -62,3 +62,5 @@ jobs:
           if-no-files-found: error
 
 # Preview 0.5: retry after correcting model texture dependency paths.
+
+# Retry 0.10 after parking clearance audit corrected south sidewalk lamps.
