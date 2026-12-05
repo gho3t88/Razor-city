@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {VISIT_BAYS} from './city-traffic.js';
 import {ROAD,clearanceIssues,overlap,laneSweep,circularGap} from './road-layout.js';
 // Actual loaded mesh bounds, including every instance in a batch, not just prop origins.
 // Calculated on demand after asset loading, not every rendered frame.
@@ -21,6 +22,7 @@ export function footprints(root,name,maxHeight=ROAD.vehicleHeight){
 export function checkRoad(obstacles,traffic){
  const geometry=obstacles.flatMap(({root,name})=>footprints(root,name));
  const issues=clearanceIssues(geometry);
+ for(const bay of VISIT_BAYS){const path={minX:bay.x-5-ROAD.maxLength/2,maxX:bay.x+5+ROAD.maxLength/2,minZ:ROAD.lanes[1]-ROAD.maxWidth/2,maxZ:bay.z+ROAD.maxWidth/2};for(const f of geometry)if(overlap(path,f))issues.push({name:f.name,bay:bay.x});}
  const cars=traffic.map(c=>{
   const b=footprints(c.o,'moving vehicle');
   const minX=Math.min(...b.map(f=>f.minX)),maxX=Math.max(...b.map(f=>f.maxX)),minZ=Math.min(...b.map(f=>f.minZ)),maxZ=Math.max(...b.map(f=>f.maxZ));
