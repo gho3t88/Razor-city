@@ -8,6 +8,7 @@ import {createCombatView} from './combat-view.js';
 import {createInterior} from './interior.js';
 import {createTraffic} from './traffic.js';
 import {ROAD,lampSlots,parkingSlots} from './road-layout.js';
+import {VISIT_BAYS} from './city-traffic.js';
 import {checkRoad} from './road-clearance.js';
 import {createCampaignView} from './campaign.js';
 import {createGuide} from './guide.js';
@@ -67,7 +68,7 @@ cube(scene,79,.38,4.5,0,.07,-21,concrete);
 cube(scene,80,.8,.4,0,-.1,-23.1,trim);
 for(let i=-37;i<=37;i+=5){cube(scene,.6,.7,.6,i,.34,-22.3,steel);}
 for(const z of [-15,16]){cube(scene,72,.20,3,0,.1,z,concrete);cube(scene,72,.12,.23,0,.13,z>0?14.6:-13.6,trim);}
-for(const {x,z} of parkingSlots){for(const dx of [-2.65,2.65])cube(scene,.075,.018,2.35,x+dx,.025,z,yellow,false);cube(scene,5.3,.018,.075,x,.025,z+1.18,yellow,false);}
+for(const {x,z} of [...parkingSlots,...VISIT_BAYS]){for(const dx of [-2.65,2.65])cube(scene,.075,.018,2.35,x+dx,.025,z,yellow,false);cube(scene,5.3,.018,.075,x,.025,z+1.18,yellow,false);}
 for(let x=-35;x<36;x+=5){cube(scene,2.6,.018,.095,x,.016,0,yellow,false);}
 for(let i=0;i<28;i++){let x=rand()*33-16.5,z=rand()*23-11.5;cube(scene,.32+rand()*.8,.012,.06,x,.013,z,dark,false);}
 function warehouse(x,z,w,d,h,label){
@@ -160,6 +161,8 @@ const openHQ=()=>{if(!combat.active()&&!interior.active())$('interior').click();
 $('hq-pin').onclick=openHQ;
 const objectives=createObjectives({campaign,interior,combat,openHQ});
 $('settings-toggle').onclick=()=>{const panel=$('view-settings');panel.hidden=!panel.hidden;$('settings-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
+let activityKey='';
+function updateCityActivity(){const latest=traffic.snapshot().activity[0];const key=latest?latest.time+latest.business+latest.text:'';if(key===activityKey)return;activityKey=key;$('city-activity').textContent=latest?latest.business+' · '+latest.text:'Businesses are open';}
 const hqAnchor=new T.Vector3(-25,7.8,-4),projected=new T.Vector3();
 function updatePin(){
  const pin=$('hq-pin');if(combat.active()||interior.active()){pin.hidden=true;return;}
@@ -178,6 +181,7 @@ renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const d
  p.patrolTime-=dt;if(p.patrolTime<=0&&!p.target){p.target=streetTarget(rand()*30-15,rand()*20-10);p.patrolTime=7+rand()*8;}
  if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;poseCharacter(p.rig,p.phase,true,dt,now/1000);if(next.done)p.target=null;}
  else poseCharacter(p.rig,p.phase,false,dt,now/1000);}
- traffic.update(dt,!combat.active()&&!interior.active());combat.update(dt,now/1000);atmosphere.update(dt);controls.update();objectives.refresh();updatePin();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
+ traffic.update(dt,!combat.active()&&!interior.active());
+ if(!combat.active()&&!interior.active())updateCityActivity();combat.update(dt,now/1000);atmosphere.update(dt);controls.update();objectives.refresh();updatePin();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
 window.__hollowDocks={screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},modelState:()=>({...modelStatus}),industrialState:industrialStats,streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open()}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,roadClearance:()=>checkRoad(obstacles,traffic.cars()),interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,sceneReady:true};
