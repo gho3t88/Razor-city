@@ -33,6 +33,9 @@ try{
  const trafficBefore=await page.evaluate(()=>window.__hollowDocks.trafficState().vehicles[0].x);
  await page.waitForFunction(x=>Math.abs(window.__hollowDocks.trafficState().vehicles[0].x-x)>.3,trafficBefore,{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.roadClearance().issues),[]);
+ assert.ok(await page.evaluate(()=>window.__hollowDocks.trafficState().vehicles.every(v=>v.destination&&v.phase)));
+ await page.waitForFunction(()=>window.__hollowDocks.trafficState().activity.length>0,{},{timeout:45000});
+ assert.notEqual(await page.locator('#city-activity').textContent(),'Businesses are open');
  await page.screenshot({path:'day-preview.png'});
  await page.getByRole('button',{name:'View settings',exact:true}).click();
  await page.getByRole('button',{name:'Night',exact:true}).click();
