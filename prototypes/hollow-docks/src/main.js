@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {streetTarget,stepToward} from './navigation.js';
+import {createStreetLife} from './street-life.js';
 import './style.css';
 import {createAtmosphere} from './atmosphere.js';
 import {createCharacter,poseCharacter} from './characters.js';
@@ -130,9 +130,10 @@ const traffic=createTraffic({scene,makeVehicle:vehicle});
 const streetDetails=createStreetDetails(scene);
 obstacle(scene.getObjectByName('Industrial streetscape'),'street furniture');
 const people=[];
+const streetLife=createStreetLife();
 let combat=null,interior=null;
-function civilian(x,z,index){const root=group(x,0,z);const rig=createCharacter(root,index,false);const p={root,rig,target:null,phase:rand()*6.28,patrolTime:3+rand()*5};people.push(p);}
-for(let i=0;i<7;i++)civilian(-15+rand()*30,-10+rand()*20,i);
+function civilian(a){const root=group(a.x,0,a.z);const rig=createCharacter(root,a.role==='rival'?1:0,a.role==='rival');const p={root,rig,target:null,phase:rand()*6.28};people.push(p);}
+for(const a of streetLife.snapshot().agents)civilian(a);
 const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0);
 let start=null,activePointers=new Set();
 renderer.domElement.addEventListener('pointerdown',e=>{activePointers.add(e.pointerId);start=activePointers.size===1?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;});
@@ -161,8 +162,23 @@ const openHQ=()=>{if(!combat.active()&&!interior.active())$('interior').click();
 $('hq-pin').onclick=openHQ;
 const objectives=createObjectives({campaign,interior,combat,openHQ});
 $('settings-toggle').onclick=()=>{const panel=$('view-settings');panel.hidden=!panel.hidden;$('settings-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
+const businessDialog=$('business-dialog'),businessList=$('business-list');
+function openBusinesses(){
+ if(combat.active()||interior.active())return;
+ businessList.replaceChildren();
+ const state=streetLife.snapshot();
+ for(const b of state.businesses){
+  const item=document.createElement('section'),h=document.createElement('strong'),info=document.createElement('p'),focus=document.createElement('button'),manage=document.createElement('button');
+  h.textContent=b.name;info.textContent=b.description+' Visits: '+b.visits+' · Rival sightings: '+b.patrols;
+  focus.textContent='View '+b.name;focus.onclick=()=>{businessDialog.close();const d=camera.position.clone().sub(controls.target);controls.target.set(b.x,0,b.z);camera.position.copy(controls.target).add(d.setLength(32));controls.update();};
+  manage.textContent='Manage at HQ';manage.onclick=()=>{businessDialog.close();openHQ();if(interior.active())interior.visit(b.station);};
+  item.append(h,info,focus,manage);businessList.append(item);
+ }
+ businessDialog.showModal();
+}
+$('businesses').onclick=openBusinesses;$('business-close').onclick=()=>businessDialog.close();
 let activityKey='';
-function updateCityActivity(){const latest=traffic.snapshot().activity[0];const key=latest?latest.time+latest.business+latest.text:'';if(key===activityKey)return;activityKey=key;$('city-activity').textContent=latest?latest.business+' · '+latest.text:'Businesses are open';}
+function updateCityActivity(){const a=traffic.snapshot().activity[0],p=streetLife.snapshot().events[0];const latest=p&&(!a||p.time>=a.time)?p:a;const key=latest?latest.time+latest.business+latest.text:'';if(key===activityKey)return;activityKey=key;$('city-activity').textContent=latest?latest.business+' · '+latest.text:'Businesses are open';}
 const hqAnchor=new T.Vector3(-25,7.8,-4),projected=new T.Vector3();
 function updatePin(){
  const pin=$('hq-pin');if(combat.active()||interior.active()){pin.hidden=true;return;}
@@ -177,11 +193,12 @@ function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight
 window.addEventListener('resize',resize);resize();
 let last=performance.now(),frames=0,elapsed=0;
 renderer.setAnimationLoop(now=>{const wallDt=Math.max(0,(now-last)/1000);const dt=Math.min(.05,wallDt);last=now;
- for(const p of people){if(combat.active()||interior.active())continue;
- p.patrolTime-=dt;if(p.patrolTime<=0&&!p.target){p.target=streetTarget(rand()*30-15,rand()*20-10);p.patrolTime=7+rand()*8;}
- if(p.target){const dx=p.target.x-p.root.position.x,dz=p.target.z-p.root.position.z;p.root.rotation.y=Math.atan2(dx,dz);const next=stepToward(p.root.position,p.target,dt*2.2);p.root.position.x=next.x;p.root.position.z=next.z;p.phase+=dt*10;poseCharacter(p.rig,p.phase,true,dt,now/1000);if(next.done)p.target=null;}
- else poseCharacter(p.rig,p.phase,false,dt,now/1000);}
+ const outdoors=!combat.active()&&!interior.active();$('businesses').disabled=!outdoors;
+ if(outdoors){streetLife.update(dt);const agents=streetLife.snapshot().agents;
+ for(const a of agents){const p=people[a.id],dx=a.x-p.root.position.x,dz=a.z-p.root.position.z,moving=Math.hypot(dx,dz)>.0001;
+ if(moving){p.root.rotation.y=Math.atan2(dx,dz);p.phase+=dt*8*a.speed/1.5;}
+ p.root.position.set(a.x,0,a.z);poseCharacter(p.rig,p.phase,moving,dt,now/1000);}}
  traffic.update(dt,!combat.active()&&!interior.active());
  if(!combat.active()&&!interior.active())updateCityActivity();combat.update(dt,now/1000);atmosphere.update(dt);controls.update();objectives.refresh();updatePin();waterMat.map.offset.x=(now*.000008)%1;renderer.render(scene,camera);frames++;elapsed+=wallDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS · '+renderer.info.render.calls+' draws';frames=0;elapsed=0;}
 });
-window.__hollowDocks={screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},modelState:()=>({...modelStatus}),industrialState:industrialStats,streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open()}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,roadClearance:()=>checkRoad(obstacles,traffic.cars()),interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,sceneReady:true};
+window.__hollowDocks={screenPoint:(x,z)=>{const p=new T.Vector3(x,0,z).project(camera);const b=renderer.domElement.getBoundingClientRect();return {x:b.left+(p.x+1)*b.width/2,y:b.top+(1-p.y)*b.height/2};},modelState:()=>({...modelStatus}),industrialState:industrialStats,streetState:()=>({...streetDetails}),artState:()=>({...pbrStatus}),guideState:()=>({open:guide.open()}),campaignState:campaign.snapshot,trafficState:traffic.snapshot,streetLifeState:streetLife.snapshot,roadClearance:()=>checkRoad(obstacles,traffic.cars()),interiorState:interior.snapshot,combatState:combat.snapshot,weatherState:atmosphere.state,sceneReady:true};

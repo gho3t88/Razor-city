@@ -30,6 +30,16 @@ try{
  assert.equal(await page.getByRole('button',{name:'Jax',exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Mina',exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Switch',exact:true}).count(),0);
+ await page.getByRole('button',{name:'Businesses',exact:true}).click();
+ assert.equal(await page.locator('#business-dialog').isVisible(),true);
+ assert.equal(await page.locator('#business-list section').count(),6);
+ await page.getByRole('button',{name:'View Dock 04',exact:true}).click();
+ assert.equal(await page.locator('#business-dialog').isVisible(),false);
+ await page.getByRole('button',{name:'Businesses',exact:true}).click();
+ await page.locator('#business-list section').filter({hasText:'Warehouse 7'}).getByRole('button',{name:'Manage at HQ'}).click();
+ assert.equal(await page.evaluate(()=>window.__hollowDocks.interiorState().station),'storage');
+ await page.getByRole('button',{name:'Exit HQ',exact:true}).click();
+ assert.ok(await page.evaluate(()=>window.__hollowDocks.streetLifeState().agents.every(a=>a.destination)));
  const trafficBefore=await page.evaluate(()=>window.__hollowDocks.trafficState().vehicles[0].x);
  await page.waitForFunction(x=>Math.abs(window.__hollowDocks.trafficState().vehicles[0].x-x)>.3,trafficBefore,{timeout:30000});
  assert.deepEqual(await page.evaluate(()=>window.__hollowDocks.roadClearance().issues),[]);
