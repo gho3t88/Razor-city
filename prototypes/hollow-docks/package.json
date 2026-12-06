@@ -1,0 +1,19 @@
+{
+  "name": "razor-city-hollow-docks-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build --base ./",
+    "test": "node --test tests/*.test.mjs",
+    "prebuild": "node scripts/fetch-art.mjs && node scripts/fetch-models.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "8.2.0",
+    "playwright": "1.62.1"
+  }
+}
