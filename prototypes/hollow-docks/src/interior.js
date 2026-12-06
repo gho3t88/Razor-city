@@ -1,5 +1,5 @@
 import * as T from 'three';
-export function createInterior({scene,camera,controls,people,status,resetCamera,canEnter,onStation=()=>{},onExit=()=>{}}){
+export function createInterior({scene,camera,controls,people,status,resetCamera,canEnter,onStation=()=>{},onEnter=()=>{},onExit=()=>{}}){
  const $=id=>document.getElementById(id),root=new T.Group();root.position.set(0,0,125);root.visible=false;scene.add(root);
  const materials={floor:0x66615a,wall:0x827c6d,wood:0x604a36,steel:0x3d464b,cloth:0x494c3f,glass:0x47616c,screen:0x263f43,brass:0xa28d5e};
  const mats=Object.fromEntries(Object.entries(materials).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:.83})]));
@@ -36,7 +36,7 @@ export function createInterior({scene,camera,controls,people,status,resetCamera,
   controls.target.set(0,0,125);camera.position.set(13,15,143);controls.minDistance=5;controls.maxDistance=42;controls.update();
   $('interior').textContent='Exit HQ';$('interior-panel').hidden=false;$('combat').disabled=true;$('night').disabled=true;$('weather').disabled=true;
   $('interior-info').textContent='Hollow Freight headquarters — choose a station.';status('Inside headquarters. Choose a station to manage your operation.');
-  return true;
+  onEnter();return true;
  }
  function exit(){
   if(!active)return;onExit();active=false;root.visible=false;station=null;

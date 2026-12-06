@@ -157,7 +157,22 @@ function project(x,y,z){camera.updateMatrixWorld();const p=new T.Vector3(x,y,z).
 $('reset').onclick=()=>interior?.active()?interior.reset():combat?.active()?focusBattle():resetCamera();
 const campaign=createCampaignView({canAct:()=>!!interior?.active()&&!combat?.active()});
 combat=createCombatView({scene,people,status:message=>{$('status').textContent=message;$('battle-status').textContent=message;},resetCamera,focusBattle,availableSoldiers:()=>campaign.snapshot()?.availableSoldiers??0,project});
-interior=createInterior({scene,camera,controls,people,status:message=>{$('status').textContent=message;},resetCamera,canEnter:()=>!combat.active(),onStation:id=>campaign.open(id),onExit:()=>campaign.close()});
+const compactHUD=window.matchMedia('(max-width: 700px), (max-height: 520px)');
+function setOrdersOpen(open,focus=false){
+ $('orders').hidden=!open;$('orders-dock').hidden=open;
+ $('orders-hide').setAttribute('aria-expanded',String(open));
+ $('orders-show').setAttribute('aria-expanded',String(open));
+ if(focus)$(open?'orders-hide':'orders-show').focus({preventScroll:true});
+}
+function setHQMode(active){
+ document.body.classList.toggle('hq-mode',active);
+ $('hq-exit-shortcut').hidden=!active;
+ setOrdersOpen(!active||!compactHUD.matches);
+}
+$('orders-hide').onclick=()=>setOrdersOpen(false,true);
+$('orders-show').onclick=()=>setOrdersOpen(true,true);
+$('hq-exit-shortcut').onclick=()=>{if(interior.active())interior.exit();};
+interior=createInterior({scene,camera,controls,people,status:message=>{$('status').textContent=message;},resetCamera,canEnter:()=>!combat.active(),onEnter:()=>setHQMode(true),onStation:id=>{setOrdersOpen(true);campaign.open(id);},onExit:()=>{campaign.close();setHQMode(false);}});
 const openHQ=()=>{if(!combat.active()&&!interior.active())$('interior').click();};
 $('hq-pin').onclick=openHQ;
 const objectives=createObjectives({campaign,interior,combat,openHQ});

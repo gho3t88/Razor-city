@@ -36,7 +36,7 @@ jobs:
           npx cap init 'Razor City 2.0 Preview' com.hollowdocksgames.razorcity.livingcity --web-dir dist
           npx cap add android
           npx cap sync android
-          sed -i 's/versionCode 1/versionCode 11/; s/versionName "1.0"/versionName "0.11"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 12/; s/versionName "1.0"/versionName "0.12"/' android/app/build.gradle
           grep -F 'com.hollowdocksgames.razorcity.livingcity' android/app/build.gradle
       - uses: actions/cache@v4
         with:
@@ -66,3 +66,5 @@ jobs:
 # Retry 0.10 after parking clearance audit corrected south sidewalk lamps.
 
 # Preview 0.11: purposeful pedestrians, rival scouting and district business controls.
+
+# Preview 0.12: dismissible mobile operations HUD, HQ auto-collapse and navigation tests.

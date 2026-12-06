@@ -18,3 +18,18 @@ body.battle-mode #orders,body.battle-mode #hq-pin{display:none!important}#combat
 .city-activity{color:#a5c7b5;font-size:11px;margin:4px 0;min-height:16px}body.battle-mode .city-activity{display:none}
 
 #business-dialog{width:min(440px,calc(100% - 24px));max-height:85dvh;overflow:auto;background:#161f23;color:#eee5d2;border:1px solid #c29b62;border-radius:10px;padding:16px}#business-dialog::backdrop{background:#091014b8}#business-list section{border-top:1px solid #655941;padding:10px 0}#business-list button{margin-right:6px;margin-bottom:4px}#business-close{width:100%;margin-top:6px}
+
+/* Operations are a dismissible overlay, never a permanent obstruction. */
+#orders{display:flex;flex-direction:column;gap:4px;overflow:hidden}
+#orders:has(#campaign-panel:not([hidden])),#orders:has(#interior-panel:not([hidden])){overflow:hidden}
+.orders-heading{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid #655941;padding-bottom:5px}
+#orders-hide{flex:none;min-height:36px;padding:6px 9px}
+#orders-content{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#orders-dock{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);display:flex;gap:8px;z-index:2;max-width:calc(100% - 24px)}
+#orders-show,#hq-exit-shortcut{min-height:44px;border-radius:9px;background:#101719ed;border-color:#b18d58;color:#edbd6f}
+body.battle-mode #orders-dock{display:none!important}
+@media(max-width:700px),(max-height:520px){
+ body #orders,body #orders:has(#campaign-panel:not([hidden])),body #orders:has(#interior-panel:not([hidden])),body #orders:has(#combat-panel:not([hidden])){max-height:min(45dvh,calc(100dvh - 150px));width:min(330px,calc(100% - 24px))}
+ #orders-hide{min-height:40px}
+ body.hq-mode #city-activity{display:none}
+}
